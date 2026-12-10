@@ -9,6 +9,7 @@ const redirectedPosts: Record<string, string> = {
 
 const nextConfig: NextConfig = {
   experimental: {
+    inlineCss: true,
     optimizePackageImports: ["three", "@react-three/drei", "@react-three/fiber", "gsap"],
   },
   async redirects() {

@@ -8,21 +8,30 @@ import { PageTransition } from "@/components/providers/PageTransition";
 import { CookieBanner } from "@/components/providers/CookieBanner";
 import { MobileCtaBar } from "@/components/layout/MobileCtaBar";
 import { Analytics } from "@/components/providers/Analytics";
+import { WebVitals } from "@/components/providers/WebVitals";
 import { Cursor } from "@/components/ui/Cursor";
 import { Nav } from "@/components/layout/Nav";
 import { Footer } from "@/components/layout/Footer";
 import "./globals.css";
 
+// Automatyczny zamiennik Next (Arial ×104,76%) był o 2% szerszy od Geist 400 i akapity łamały się
+// o linię dłużej do czasu dojścia fontu; dopasowany zamiennik jest w globals.css (Geist Fallback Tuned).
 const sans = Geist({
   variable: "--font-geist-sans",
   subsets: ["latin", "latin-ext"],
   display: "swap",
+  adjustFontFallback: false,
+  fallback: ["Geist Fallback Tuned", "system-ui", "sans-serif"],
 });
 
+// Courier New ma tę samą szerokość znaku co Geist Mono (zmierzone 10.12.2026), a automatyczny
+// zamiennik Next (Arial powiększony o 35%) był szerszy i zawijał jednoliniowe dopiski = CLS.
 const mono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin", "latin-ext"],
   display: "swap",
+  adjustFontFallback: false,
+  fallback: ["Geist Mono Arrows", "Courier New", "monospace"],
 });
 
 // Fraunces przycięty lokalnie: waga 400 (jedyna renderowana w serwisie), WONK 0,
@@ -35,7 +44,9 @@ const display = localFont({
     { path: "./fonts/fraunces-italic-pl.woff2", weight: "400", style: "italic" },
   ],
   display: "swap",
-  adjustFontFallback: "Times New Roman",
+  // Zamienniki z korektą szerokości per rozmiar optyczny są w globals.css (Fraunces Fallback*).
+  adjustFontFallback: false,
+  fallback: ["Fraunces Fallback", "serif"],
 });
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.marcinsiwonia.pl";
@@ -100,6 +111,7 @@ export default function RootLayout({
     <html
       lang="pl"
       className={`${sans.variable} ${mono.variable} ${display.variable}`}
+      style={{ "--font-fraunces-only": display.style.fontFamily.split(",")[0] } as React.CSSProperties}
       suppressHydrationWarning
     >
       <body>
@@ -115,6 +127,7 @@ export default function RootLayout({
           <MobileCtaBar />
           <CookieBanner />
           <Analytics />
+          <WebVitals />
         </SmoothScroll>
       </body>
     </html>

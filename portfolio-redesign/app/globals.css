@@ -191,9 +191,60 @@ html.lenis body {
 @media (min-width: 1600px) { .hero-paragraph { font-size: 1.1875rem; } }
 @media (min-width: 1920px) { .hero-paragraph { font-size: 1.25rem; } }
 
+/* Zamiennik Geist: szerokość tekstu 400 zmierzona 10.12.2026 (Geist = 102,55% Arial). */
+@font-face {
+  font-family: "Geist Fallback Tuned";
+  src: local("Arial"), local("Helvetica");
+  size-adjust: 102.55%;
+  ascent-override: 98%;
+  descent-override: 28.77%;
+  line-gap-override: 0%;
+}
+
+/* Strzałki (→ ← ↗) nie istnieją w Geist Mono: zawsze rysował je zamiennik Arial ×1,3459 (dawny automat Next).
+   Zostawiamy ten sam wygląd, a reszta znaków mono idzie z Courier New o szerokości Geist Mono. */
+@font-face {
+  font-family: "Geist Mono Arrows";
+  src: local("Arial"), local("Helvetica");
+  unicode-range: U+2190-21FF, U+27F0-27FF;
+  size-adjust: 134.59%;
+  ascent-override: 74.67%;
+  descent-override: 21.92%;
+  line-gap-override: 0%;
+}
+
+/* Zamienniki Fraunces na czas ładowania fontu. Fraunces zmienia szerokość z osią opsz, więc jeden
+   size-adjust nie pasuje: zmierzone względem Times New Roman (10.12.2026) opsz 144 = 92,2%, opsz 72 = 105,5%,
+   reszta (auto) ok. 102%. ascent/descent = metryki Fraunces podzielone przez size-adjust. Bez tego H1 łamał się
+   w więcej linii i po dojściu fontu treść skakała (CLS do 0,27 na telefonie). */
+@font-face {
+  font-family: "Fraunces Fallback";
+  src: local("Times New Roman"), local("Times");
+  size-adjust: 102%;
+  ascent-override: 95.9%;
+  descent-override: 25%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Fraunces Fallback 144";
+  src: local("Times New Roman"), local("Times");
+  size-adjust: 92.2%;
+  ascent-override: 106.1%;
+  descent-override: 27.7%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Fraunces Fallback 72";
+  src: local("Times New Roman"), local("Times");
+  size-adjust: 105.5%;
+  ascent-override: 92.7%;
+  descent-override: 24.2%;
+  line-gap-override: 0%;
+}
+
 /* Display type utility — refined Fraunces, mniej WONK, więcej elegancji */
 .display {
-  font-family: var(--font-display);
+  font-family: var(--font-fraunces-only), "Fraunces Fallback 144", serif;
   font-weight: 400;
   font-style: normal;
   line-height: 0.94;
@@ -245,7 +296,7 @@ html.lenis body {
 
 /* Smaller display (h2 etc) */
 .display-sm {
-  font-family: var(--font-display);
+  font-family: var(--font-fraunces-only), "Fraunces Fallback 72", serif;
   font-weight: 400;
   line-height: 1;
   letter-spacing: -0.025em;
