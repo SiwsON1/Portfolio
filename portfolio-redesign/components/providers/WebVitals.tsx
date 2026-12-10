@@ -42,6 +42,7 @@ function report(metric: Metric) {
       metric_rating: metric.rating,
       navigation_type: metric.navigationType,
       page_type: pageType(location.pathname),
+      release: (process.env.NEXT_PUBLIC_VERCEL_GIT_COMMIT_SHA ?? "lokalnie").slice(0, 7),
       non_interaction: true,
     },
   ]);
