@@ -1,0 +1,16 @@
+Przepisz dwa fragmenty landingu „Tworzenie stron dla streamerów” na stronie freelancera (Marcin Siwonia, web developer z Wrocławia, pisze w 1. osobie liczby pojedynczej, do klienta na „Ty”). Strona ma przyciągać streamerów. Problem: obecny tekst kilka razy powtarza, że nie mam jeszcze realizacji dla streamera, zanim czytelnik zobaczy cokolwiek dobrego.
+
+Zwróć jeden blok kodu z dwoma częściami:
+
+CZĘŚĆ A: jeden akapit 60-90 słów, który zastąpi drugi akapit wstępu. Ma mówić, co streamer dostaje i jak pracuję (najpierw sprawdzam, co Twitch, YouTube, Kick i Discord udostępniają stronom zewnętrznym, potem ustalamy, co automatyzuję, a co zmieniasz ręcznie w panelu). Bez wzmianki o braku realizacji. Można wspomnieć, że niżej na stronie jest klikalny podgląd koncepcji.
+
+CZĘŚĆ B: dwa akapity, razem 110-160 słów, pod podglądem koncepcji w sekcji „Dowód”. Pierwsze zdanie: uczciwie, jednym zdaniem, że podgląd to koncepcja na fikcyjnym kanale, a strony dla streamera nie mam jeszcze w portfolio. Potem: każdy moduł strony streamera już zbudowałem w innych projektach (fakty niżej), z linkami w formacie markdown [anchor](/sciezka). Zakończ zachętą do rozmowy bez obietnic wyników.
+
+Fakty (tylko te):
+- Galabau Darius (/projekty/galabau-darius): aplikacja Next.js dla niemieckiej firmy, panel admina z logowaniem, konfigurator wyceny w czasie rzeczywistym. Odpowiada: panel, w którym streamer sam zmienia harmonogram.
+- Kantorymapa (/projekty/kantorymapa): serwis Next.js, kursy walut z NBP aktualizują się codziennie automatycznie, strona statyczna ładuje się poniżej sekundy. Odpowiada: automatyczne pobieranie danych z zewnętrznego API (np. status kanału).
+- Real-time chat (/projekty/chat-with-friends): projekt własny, czat w czasie rzeczywistym na WebSocket. Odpowiada: elementy działające na żywo.
+- Personalizator koszulki (/projekty/shirt-personalizer): projekt własny, wybór koloru i rozmiaru z podglądem i ceną na żywo. Plus sklepy WooCommerce LumiKids i Kosmoteka (/projekty/lumikids, /projekty/kosmoteka). Odpowiada: merch.
+- Każdą stronę sprawdzam w Lighthouse na telefonie przed oddaniem, cel 90+.
+
+Zasady: bez myślników w zdaniach (– i —), bez cen, bez obietnic sponsorów ani wzrostu widowni, bez słowa „warto”, nie nazywaj projektów własnych realizacjami dla klientów, max 5 linków w części B, każdy raz.

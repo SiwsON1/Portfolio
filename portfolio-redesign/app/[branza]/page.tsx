@@ -7,6 +7,7 @@ import { services } from "@/lib/services";
 import { projects } from "@/lib/projects";
 import { plainText, renderInlineLinks } from "@/lib/renderInlineLinks";
 import { IndustryHeroVisual } from "@/components/industry/IndustryHeroVisual";
+import { StreamerModuleProof, StreamerShowcase } from "@/components/industry/StreamerShowcase";
 import { breadcrumbsSchema } from "@/lib/breadcrumbs";
 import { areaServed, jsonLd, personRef, SITE_URL } from "@/lib/schema";
 import { SEO_BLOCKS } from "@/lib/seoBlocks";
@@ -197,11 +198,21 @@ export default async function BranzaPage({
               className="font-display italic text-ink"
               style={{ fontSize: "clamp(1.35rem, 1rem + 1.1vw, 2rem)", lineHeight: 1.05, letterSpacing: "-0.02em" }}
             >
-              {cases.length > 0 ? cases.map((c) => c.project!.client).join(", ") : ind.inProgress ? ind.inProgress.label : "jeszcze żadnej"}
+              {cases.length > 0 ? cases.map((c) => c.project!.client).join(", ") : ind.inProgress ? (
+                ind.inProgress.concept ? (
+                  <a href="#podglad" className="hover:text-peach transition-colors">
+                    {ind.inProgress.label} <span aria-hidden>↓</span>
+                  </a>
+                ) : (
+                  ind.inProgress.label
+                )
+              ) : "jeszcze żadnej"}
             </dd>
           </div>
         </dl>
       </header>
+
+      {ind.inProgress?.concept === "streamer" && <StreamerShowcase />}
 
       {/* 01 WSTĘP */}
       <section className="px-6 py-24 md:px-10 md:py-32 border-t border-line">
@@ -370,10 +381,15 @@ export default async function BranzaPage({
             })}
           </div>
         ) : ind.inProgress ? (
-          <div className="grid grid-cols-1 md:grid-cols-12 gap-8">
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-8 gap-y-14">
+            {ind.inProgress.concept === "streamer" && (
+              <div className="md:col-span-9 md:col-start-4">
+                <StreamerModuleProof />
+              </div>
+            )}
             <div className="md:col-span-7 md:col-start-4 prose-bound text-ink-mute text-lg leading-relaxed space-y-5">
               {ind.inProgress.body.map((p, i) => (
-                <p key={i}>{p}</p>
+                <p key={i}>{renderInlineLinks(p)}</p>
               ))}
             </div>
           </div>

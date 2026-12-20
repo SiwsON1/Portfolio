@@ -29,7 +29,7 @@ export type Industry = {
   faq: { q: string; a: string }[];
   cta: string;
   /** Wdrożenie w toku, którego nie ma jeszcze w realizacjach (bez nazwy klienta). */
-  inProgress?: { label: string; heading: string; body: string[] };
+  inProgress?: { label: string; heading: string; body: string[]; concept?: "streamer" };
 };
 
 /**
@@ -1575,7 +1575,8 @@ export const industries: Industry[] = [
     lead: "Projektuję strony dla streamerów, na których widz sprawdzi termin kolejnej transmisji, znajdzie klipy i Discorda, a sponsor pozna możliwości współpracy. Pracuję z Wrocławia, zdalnie z klientami z całej Polski i z Niemiec.",
     intro: [
       "Masz harmonogram streamów w grafice na Discordzie, klipy na kilku platformach, a ofertę dla sponsorów wysyłasz osobno mailem? Zaprojektuję stronę dla streamera, która zbierze te informacje pod jednym adresem. Widz sprawdzi, kiedy i gdzie nadajesz, a marka znajdzie formaty współpracy i kontakt. Przy funkcjach wymagających automatycznego pobierania danych mogę przygotować [aplikację Next.js](/uslugi/aplikacje-nextjs), a jeśli potrzebujesz głównie harmonogramu, klipów i odnośników, wystarczy [lekka strona Jamstack](/uslugi/strony-jamstack). Dobiorę rozwiązanie do Twoich kanałów i tego, co rzeczywiście chcesz aktualizować.",
-      "Nie mam jeszcze w portfolio strony wykonanej dla streamera, drużyny e-sportowej ani organizatora turnieju. Nie będę więc pokazywał cudzych projektów jako swoich. Mogę za to przedstawić [inne opublikowane realizacje](/projekty), przy których sam odpowiadałem za kod i wdrożenie. Przed wyceną sprawdzę też, jakie dane Twitch, YouTube, Kick i Discord rzeczywiście udostępniają zewnętrznym stronom. Dzięki temu od początku ustalimy, które funkcje mogę zautomatyzować, a które lepiej obsługiwać ręcznie."
+      "Tworzę dla Ciebie stronę, która łączy harmonogram transmisji, status kanału, odnośniki do Twoich platform społecznościowych i miejsce na merch. Zaczynam od sprawdzenia, jakie dane i funkcje Twitch, YouTube, Kick oraz Discord udostępniają zewnętrznym stronom. Następnie wspólnie ustalamy, które elementy mogę zautomatyzować, a które będziesz samodzielnie zmieniać w panelu administracyjnym, bez ingerencji w kod strony. Wyżej znajdziesz klikalny projekt pokazowy, dzięki któremu możesz sprawdzić, jak poszczególne elementy działają w praktyce."
+
     ],
     pains: [
       {
@@ -1763,7 +1764,16 @@ export const industries: Industry[] = [
       "Jeśli oczekujesz, że samo uruchomienie strony automatycznie przyprowadzi nowych widzów, nie mogę Ci tego obiecać. Strona ma ułatwiać dostęp do transmisji i informacji o Twojej działalności, a nie zastępować rozwijania kanału.",
       "Jeśli dopiero zaczynasz, nie masz jeszcze harmonogramu ani społeczności i potrzebujesz tylko kilku linków, na początek może wystarczyć prostsza wizytówka lub panel odnośników.",
       "Jeśli chcesz prowadzić sklep z własnym magazynem, samodzielną wysyłką i rozbudowaną obsługą zamówień, potraktuję go jako osobny projekt e-commerce, a nie standardowy element strony streamera."
-    ]
+    ],
+    inProgress: {
+      "label": "projekt pokazowy NOKTURN",
+      "heading": "Moduły, które już działają w moich projektach",
+      "body": [
+        "Projekt pokazowy NOKTURN na górze strony to koncepcja oparta na fikcyjnym kanale, a strony dla streamera nie mam jeszcze w portfolio. Każdy z prezentowanych modułów zbudowałem jednak już w innych projektach. Dla niemieckiej firmy [Galabau Darius](/projekty/galabau-darius) stworzyłem panel administracyjny z logowaniem i konfigurator działający w czasie rzeczywistym. Podobny panel pozwoli Ci samodzielnie zarządzać harmonogramem transmisji. W serwisie [Kantorymapa](/projekty/kantorymapa) dane z API NBP aktualizują się automatycznie każdego dnia. Ten mechanizm mogę wykorzystać do pobierania statusu Twojego kanału, jeśli platforma udostępnia takie dane.",
+        "Elementy działające na żywo znam z własnego projektu [Real-time chat](/projekty/chat-with-friends), wykorzystującego WebSocket. Zaplecze techniczne sekcji z merchem opieram na doświadczeniu zdobytym podczas tworzenia własnego [personalizatora koszulki](/projekty/shirt-personalizer) oraz sklepów WooCommerce [LumiKids](/projekty/lumikids) i Kosmoteka. Każdą stronę przed oddaniem sprawdzam w Lighthouse w trybie mobilnym, dążąc do wyniku wydajności powyżej 90 punktów. Jeśli masz pomysł na własną stronę streamerską, porozmawiajmy o funkcjach, których potrzebujesz, i możliwościach ich wdrożenia."
+      ],
+      "concept": "streamer"
+    },
   },
   {
     slug: "tworzenie-sklepu-internetowego-z-czesciami-samochodowymi",

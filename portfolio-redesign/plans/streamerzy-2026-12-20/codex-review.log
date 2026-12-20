@@ -1,0 +1,408 @@
+OpenAI Codex v0.157.0
+--------
+workdir: C:\Users\mahin\Desktop\pulpit\portfolio-ms\portfolio-redesign
+model: gpt-5.6-sol
+provider: openai
+approval: never
+sandbox: workspace-write [workdir, /tmp, $TMPDIR]
+reasoning effort: medium
+reasoning summaries: none
+session id: 01a29565-f2ea-7d20-ae1f-ea79bf129777
+--------
+user
+Review this Next.js 16 diff (React client component + server page). Blocking issues only: hydration mismatch, runtime errors, accessibility blockers, broken rendering for other industry pages. Output: severity + file:line + fix. If none, say NO BLOCKING ISSUES.
+<diff>
+diff --git a/portfolio-redesign/app/[branza]/page.tsx b/portfolio-redesign/app/[branza]/page.tsx
+index 5e821dd..f335805 100644
+--- a/portfolio-redesign/app/[branza]/page.tsx
++++ b/portfolio-redesign/app/[branza]/page.tsx
+@@ -7,6 +7,7 @@ import { services } from "@/lib/services";
+ import { projects } from "@/lib/projects";
+ import { plainText, renderInlineLinks } from "@/lib/renderInlineLinks";
+ import { IndustryHeroVisual } from "@/components/industry/IndustryHeroVisual";
++import { StreamerConcept } from "@/components/industry/StreamerConcept";
+ import { breadcrumbsSchema } from "@/lib/breadcrumbs";
+ import { areaServed, jsonLd, personRef, SITE_URL } from "@/lib/schema";
+ import { SEO_BLOCKS } from "@/lib/seoBlocks";
+@@ -197,7 +198,15 @@ export default async function BranzaPage({
+               className="font-display italic text-ink"
+               style={{ fontSize: "clamp(1.35rem, 1rem + 1.1vw, 2rem)", lineHeight: 1.05, letterSpacing: "-0.02em" }}
+             >
+-              {cases.length > 0 ? cases.map((c) => c.project!.client).join(", ") : ind.inProgress ? ind.inProgress.label : "jeszcze żadnej"}
++              {cases.length > 0 ? cases.map((c) => c.project!.client).join(", ") : ind.inProgress ? (
++                ind.inProgress.concept ? (
++                  <a href="#dowod" className="hover:text-peach transition-colors">
++                    {ind.inProgress.label} <span aria-hidden>↓</span>
++                  </a>
++                ) : (
++                  ind.inProgress.label
++                )
++              ) : "jeszcze żadnej"}
+             </dd>
+           </div>
+         </dl>
+@@ -370,10 +379,15 @@ export default async function BranzaPage({
+             })}
+           </div>
+         ) : ind.inProgress ? (
+-          <div className="grid grid-cols-1 md:grid-cols-12 gap-8">
++          <div className="grid grid-cols-1 md:grid-cols-12 gap-8 gap-y-14">
++            {ind.inProgress.concept === "streamer" && (
++              <div className="md:col-span-9 md:col-start-4">
++                <StreamerConcept />
++              </div>
++            )}
+             <div className="md:col-span-7 md:col-start-4 prose-bound text-ink-mute text-lg leading-relaxed space-y-5">
+               {ind.inProgress.body.map((p, i) => (
+-                <p key={i}>{p}</p>
++                <p key={i}>{renderInlineLinks(p)}</p>
+               ))}
+             </div>
+           </div>
+diff --git a/portfolio-redesign/lib/industries.ts b/portfolio-redesign/lib/industries.ts
+index 4764756..37bc7d4 100644
+--- a/portfolio-redesign/lib/industries.ts
++++ b/portfolio-redesign/lib/industries.ts
+@@ -29,7 +29,7 @@ export type Industry = {
+   faq: { q: string; a: string }[];
+   cta: string;
+   /** Wdrożenie w toku, którego nie ma jeszcze w realizacjach (bez nazwy klienta). */
+-  inProgress?: { label: string; heading: string; body: string[] };
++  inProgress?: { label: string; heading: string; body: string[]; concept?: "streamer" };
+ };
+ 
+ /**
+@@ -1575,7 +1575,8 @@ export const industries: Industry[] = [
+     lead: "Projektuję strony dla streamerów, na których widz sprawdzi termin kolejnej transmisji, znajdzie klipy i Discorda, a sponsor pozna możliwości współpracy. Pracuję z Wrocławia, zdalnie z klientami z całej Polski i z Niemiec.",
+     intro: [
+       "Masz harmonogram streamów w grafice na Discordzie, klipy na kilku platformach, a ofertę dla sponsorów wysyłasz osobno mailem? Zaprojektuję stronę dla streamera, która zbierze te informacje pod jednym adresem. Widz sprawdzi, kiedy i gdzie nadajesz, a marka znajdzie formaty współpracy i kontakt. Przy funkcjach wymagających automatycznego pobierania danych mogę przygotować [aplikację Next.js](/uslugi/aplikacje-nextjs), a jeśli potrzebujesz głównie harmonogramu, klipów i odnośników, wystarczy [lekka strona Jamstack](/uslugi/strony-jamstack). Dobiorę rozwiązanie do Twoich kanałów i tego, co rzeczywiście chcesz aktualizować.",
+-      "Nie mam jeszcze w portfolio strony wykonanej dla streamera, drużyny e-sportowej ani organizatora turnieju. Nie będę więc pokazywał cudzych projektów jako swoich. Mogę za to przedstawić [inne opublikowane realizacje](/projekty), przy których sam odpowiadałem za kod i wdrożenie. Przed wyceną sprawdzę też, jakie dane Twitch, YouTube, Kick i Discord rzeczywiście udostępniają zewnętrznym stronom. Dzięki temu od początku ustalimy, które funkcje mogę zautomatyzować, a które lepiej obsługiwać ręcznie."
++      "Tworzę dla Ciebie stronę, która łączy harmonogram transmisji, status kanału, odnośniki do Twoich platform społecznościowych i miejsce na merch. Zaczynam od sprawdzenia, jakie dane i funkcje Twitch, YouTube, Kick oraz Discord udostępniają zewnętrznym stronom. Następnie wspólnie ustalamy, które elementy mogę zautomatyzować, a które będziesz samodzielnie zmieniać w panelu administracyjnym, bez ingerencji w kod strony. Niżej znajdziesz klikalny podgląd koncepcji, dzięki któremu możesz sprawdzić, jak poszczególne elementy działają w praktyce."
++
+     ],
+     pains: [
+       {
+@@ -1763,7 +1764,16 @@ export const industries: Industry[] = [
+       "Jeśli oczekujesz, że samo uruchomienie strony automatycznie przyprowadzi nowych widzów, nie mogę Ci tego obiecać. Strona ma ułatwiać dostęp do transmisji i informacji o Twojej działalności, a nie zastępować rozwijania kanału.",
+       "Jeśli dopiero zaczynasz, nie masz jeszcze harmonogramu ani społeczności i potrzebujesz tylko kilku linków, na początek może wystarczyć prostsza wizytówka lub panel odnośników.",
+       "Jeśli chcesz prowadzić sklep z własnym magazynem, samodzielną wysyłką i rozbudowaną obsługą zamówień, potraktuję go jako osobny projekt e-commerce, a nie standardowy element strony streamera."
+-    ]
++    ],
++    inProgress: {
++      "label": "zobacz podgląd strony streamera",
++      "heading": "Tak może działać strona dla streamera",
++      "body": [
++        "Powyższy podgląd to koncepcja oparta na fikcyjnym kanale, a strony dla streamera nie mam jeszcze w portfolio. Każdy z prezentowanych modułów zbudowałem jednak już w innych projektach. Dla niemieckiej firmy [Galabau Darius](/projekty/galabau-darius) stworzyłem panel administracyjny z logowaniem i konfigurator działający w czasie rzeczywistym. Podobny panel pozwoli Ci samodzielnie zarządzać harmonogramem transmisji. W serwisie [Kantorymapa](/projekty/kantorymapa) dane z API NBP aktualizują się automatycznie każdego dnia. Ten mechanizm mogę wykorzystać do pobierania statusu Twojego kanału, jeśli platforma udostępnia takie dane.",
++        "Elementy działające na żywo znam z własnego projektu [Real-time chat](/projekty/chat-with-friends), wykorzystującego WebSocket. Zaplecze techniczne sekcji z merchem opieram na doświadczeniu zdobytym podczas tworzenia własnego [personalizatora koszulki](/projekty/shirt-personalizer) oraz sklepów WooCommerce [LumiKids](/projekty/lumikids) i Kosmoteka. Każdą stronę przed oddaniem sprawdzam w Lighthouse w trybie mobilnym, dążąc do wyniku wydajności powyżej 90 punktów. Jeśli masz pomysł na własną stronę streamerską, porozmawiajmy o funkcjach, których potrzebujesz, i możliwościach ich wdrożenia."
++      ],
++      "concept": "streamer"
++    },
+   },
+   {
+     slug: "tworzenie-sklepu-internetowego-z-czesciami-samochodowymi",
+--- new file components/industry/StreamerConcept.tsx
+"use client";
+
+import { useEffect, useState } from "react";
+
+/**
+ * Podglad koncepcji strony streamera na fikcyjnym kanale. Pokazuje dzialanie
+ * modulow z oferty (status na zywo z komunikatem zastepczym, harmonogram w czasie
+ * polskim, klipy ladowane po kliknieciu, strefa dla sponsorow). Bez danych z API.
+ */
+
+type Tab = "start" | "plan" | "klipy" | "sponsor";
+
+const TABS: { id: Tab; label: string }[] = [
+  { id: "start", label: "Start" },
+  { id: "plan", label: "Harmonogram" },
+  { id: "klipy", label: "Klipy" },
+  { id: "sponsor", label: "Współpraca" },
+];
+
+/** Tydzien: dzien (0 = niedziela), godzina startu w czasie polskim. */
+const SCHEDULE = [
+  { day: 1, label: "Pon", time: "19:00", hour: 19, topic: "Ranked do skutku", platform: "Twitch" },
+  { day: 3, label: "Śr", time: "20:00", hour: 20, topic: "Nowa gra, pierwsze wrażenia", platform: "Twitch" },
+  { day: 4, label: "Czw", time: "18:00", hour: 18, topic: "Q&A z widzami", platform: "YouTube" },
+  { day: 5, label: "Pt", time: "21:00", hour: 21, topic: "Turniej społeczności", platform: "Twitch" },
+  { day: 0, label: "Nd", time: "16:00", hour: 16, topic: "Speedrun i luźna rozmowa", platform: "Kick" },
+];
+
+const CLIPS = [
+  { title: "Clutch 1 na 4 w ostatniej rundzie", len: "0:42", hue: 300 },
+  { title: "Czat wybiera build, ja cierpię", len: "1:18", hue: 210 },
+  { title: "Najgorszy skok w historii kanału", len: "0:27", hue: 150 },
+  { title: "Finał turnieju społeczności", len: "2:05", hue: 30 },
+];
+
+const ACCENT = "oklch(86% 0.19 135)";
+
+const CHAT = [
+  { who: "kuba_gg", msg: "ostatnia runda, dawaj" },
+  { who: "ola.mp4", msg: "ten clutch idzie do klipów" },
+  { who: "nocny_marek", msg: "o której jutro stream?" },
+  { who: "mod_bot", msg: "!plan: harmonogram jest na stronie" },
+];
+
+function warsawNow() {
+  const parts = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Europe/Warsaw",
+    weekday: "short",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  }).formatToParts(new Date());
+  const get = (t: string) => parts.find((p) => p.type === t)?.value ?? "0";
+  const day = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].indexOf(get("weekday"));
+  return { day, minutes: Number(get("hour")) * 60 + Number(get("minute")) };
+}
+
+function nextStream() {
+  const now = warsawNow();
+  let best: { slot: (typeof SCHEDULE)[number]; inMin: number } | null = null;
+  for (const slot of SCHEDULE) {
+    let diff = ((slot.day - now.day + 7) % 7) * 1440 + slot.hour * 60 - now.minutes;
+    if (diff <= 0) diff += 7 * 1440;
+    if (!best || diff < best.inMin) best = { slot, inMin: diff };
+  }
+  return best!;
+}
+
+function fmtIn(min: number) {
+  const d = Math.floor(min / 1440);
+  const h = Math.floor((min % 1440) / 60);
+  const m = min % 60;
+  if (d > 0) return `za ${d} d ${h} h`;
+  if (h > 0) return `za ${h} h ${m} min`;
+  return `za ${m} min`;
+}
+
+export function StreamerConcept() {
+  const [tab, setTab] = useState<Tab>("start");
+  const [live, setLive] = useState(true);
+  const [next, setNext] = useState<ReturnType<typeof nextStream> | null>(null);
+  const [today, setToday] = useState<number | null>(null);
+  const [playing, setPlaying] = useState<number | null>(null);
+
+  useEffect(() => {
+    const tick = () => {
+      setNext(nextStream());
+      setToday(warsawNow().day);
+    };
+    tick();
+    const id = setInterval(tick, 30000);
+    return () => clearInterval(id);
+  }, []);
+
+  return (
+    <figure className="m-0">
+      <div
+        className="rounded-[14px] border border-border-strong overflow-hidden shadow-[0_40px_120px_-40px_rgba(0,0,0,0.7)]"
+        style={{ background: "oklch(11% 0.02 280)" }}
+      >
+        {/* Pasek przegladarki */}
+        <div className="flex items-center gap-3 px-4 py-3 border-b border-line">
+          <span className="flex gap-1.5" aria-hidden>
+            <i className="block size-2.5 rounded-full bg-[oklch(40%_0.02_280)]" />
+            <i className="block size-2.5 rounded-full bg-[oklch(40%_0.02_280)]" />
+            <i className="block size-2.5 rounded-full bg-[oklch(40%_0.02_280)]" />
+          </span>
+          <span className="flex-1 truncate rounded-full bg-bg-elev px-4 py-1.5 font-mono text-[11px] text-ink-faint">
+            nokturn.tv
+          </span>
+          <span className="hidden sm:inline font-mono text-[10px] uppercase tracking-[0.18em] text-ink-faint">
+            fikcyjny kanał
+          </span>
+        </div>
+
+        {/* Naglowek strony streamera */}
+        <div className="flex flex-wrap items-center justify-between gap-4 px-5 md:px-8 pt-6">
+          <p className="font-mono text-sm font-bold tracking-[0.3em]" style={{ color: ACCENT }}>
+            NOKTURN
+          </p>
+          <div role="tablist" aria-label="Podstrony przykładowej strony streamera" className="-mx-1 flex max-w-full gap-1 overflow-x-auto px-1 pr-6 [scrollbar-width:none] [mask-image:linear-gradient(90deg,#000_85%,transparent)] sm:pr-1 sm:[mask-image:none]">
+            {TABS.map((t) => (
+              <button
+                key={t.id}
+                role="tab"
+                type="button"
+                aria-selected={tab === t.id}
+                onClick={() => setTab(t.id)}
+                className={`shrink-0 rounded-full px-3 sm:px-3.5 py-1.5 text-[13px] transition-colors duration-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-peach ${
+                  tab === t.id ? "bg-ink text-bg" : "text-ink-mute hover:text-ink"
+                }`}
+              >
+                {t.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="px-5 md:px-8 py-7 md:py-9 min-h-[22rem]" role="tabpanel">
+          {tab === "start" && (
+            <div className="grid gap-6 lg:grid-cols-5">
+              <div className="lg:col-span-3 relative aspect-video rounded-lg overflow-hidden border border-line"
+                style={{ background: "radial-gradient(120% 90% at 20% 10%, oklch(32% 0.12 300) 0%, oklch(16% 0.04 280) 60%)" }}
+              >
+                {live ? (
+                  <>
+                    <span className="absolute left-3 top-3 inline-flex items-center gap-2 rounded bg-[oklch(58%_0.22_25)] px-2 py-1 font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-white">
+                      <i className="block size-1.5 rounded-full bg-white motion-safe:animate-pulse" />
+                      na żywo
+                    </span>
+                    <span className="absolute right-3 top-3 rounded bg-black/50 px-2 py-1 font-mono text-[10px] text-white/80">Twitch</span>
+                    <span className="absolute left-3 top-11 rounded bg-black/45 px-2 py-0.5 font-mono text-[10px] text-white/80">
+                      1 284 widzów
+                    </span>
+                    <ul className="absolute right-3 bottom-12 hidden w-[44%] space-y-1.5 lg:block" aria-label="Przykładowy czat">
+                      {CHAT.map((c, i) => (
+                        <li
+                          key={c.who}
+                          className="rounded bg-black/45 px-2 py-1 text-[11px] leading-snug text-white/85 motion-safe:animate-[lkchat_0.6s_ease-out_both]"
+                          style={{ animationDelay: `${i * 0.5}s` }}
+                        >
+                          <b className="font-medium" style={{ color: ACCENT }}>{c.who}</b> {c.msg}
+                        </li>
+                      ))}
+                    </ul>
+                    <p className="absolute left-4 bottom-4 right-4 text-white text-sm md:text-base">
+                      Ranked do skutku. Wbijaj na czat.
+                    </p>
+                  </>
+                ) : (
+                  <div className="absolute inset-0 grid place-items-center p-6 text-center">
+                    <p className="text-ink-mute text-sm max-w-[22ch]">
+                      Teraz offline. Następny stream{" "}
+                      <span className="text-ink">{next ? `${next.slot.label} ${next.slot.time}` : "wkrótce"}</span>.
+                    </p>
+                  </div>
+                )}
+              </div>
+              <div className="lg:col-span-2 flex flex-col gap-4">
+                <div className="rounded-lg border border-line p-4">
+                  <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-ink-faint mb-2">Najbliższy stream</p>
+                  <p className="text-ink text-lg leading-tight">{next ? next.slot.topic : "…"}</p>
+                  <p className="mt-1 font-mono text-[12px]" style={{ color: ACCENT }}>
+                    {next ? `${next.slot.label} ${next.slot.time} · ${fmtIn(next.inMin)}` : "\u00a0"}
+                  </p>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  {["Twitch", "YouTube", "Kick", "Discord"].map((p) => (
+                    <span key={p} className="rounded-full border border-line px-3 py-1 text-[12px] text-ink-mute">
+                      {p}
+                    </span>
+                  ))}
+                </div>
+                <div className="rounded-lg px-4 py-3 text-[13px] font-medium text-white" style={{ background: "oklch(55% 0.2 275)" }}>
+                  Dołącz na Discordzie
+                  <span className="block font-mono text-[10px] font-normal text-white/70">serwer społeczności · zaproszenie</span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setLive((v) => !v)}
+                  className="mt-auto self-start rounded-full border border-dashed border-peach/60 px-3.5 py-1.5 font-mono text-[11px] text-peach hover:bg-peach/10 transition-colors"
+                >
+                  {live ? "Pokaż stan offline" : "Pokaż stan na żywo"}
+                </button>
+              </div>
+            </div>
+          )}
+
+          {tab === "plan" && (
+            <div>
+              <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-ink-faint mb-4">
+                Czas polski · zmieniasz w panelu, bez nowych grafik
+              </p>
+              <ul className="divide-y divide-line border-y border-line">
+                {SCHEDULE.map((s) => (
+                  <li key={s.label} className="grid grid-cols-[2.5rem_3.25rem_1fr] sm:grid-cols-[3rem_3.5rem_1fr_auto] items-baseline gap-x-3 gap-y-0.5 py-3 text-sm">
+                    <span className={today === s.day ? "font-bold" : "text-ink-mute"} style={today === s.day ? { color: ACCENT } : undefined}>
+                      {s.label}
+                    </span>
+                    <span className="font-mono text-ink">{s.time}</span>
+                    <span className="text-ink">{s.topic}</span>
+                    <span className="col-start-3 sm:col-start-auto font-mono text-[11px] text-ink-faint">{s.platform}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          {tab === "klipy" && (
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              {CLIPS.map((c, i) => (
+                <button
+                  key={c.title}
+                  type="button"
+                  onClick={() => setPlaying(i)}
+                  className="group text-left rounded-lg overflow-hidden border border-line focus-visible:outline focus-visible:outline-2 focus-visible:outline-peach"
+                >
+                  <span
+                    className="relative block aspect-video"
+                    style={{ background: `linear-gradient(135deg, oklch(34% 0.12 ${c.hue}) 0%, oklch(18% 0.04 ${c.hue}) 100%)` }}
+                  >
+                    {playing === i ? (
+                      <span className="absolute inset-0 grid place-items-center p-4 text-center font-mono text-[11px] text-white/85">
+                        Tu ładuje się odtwarzacz. Dopiero teraz, po kliknięciu.
+                      </span>
+                    ) : (
+                      <span className="absolute inset-0 grid place-items-center">
+                        <span className="grid size-11 place-items-center rounded-full bg-black/45 text-white transition-transform duration-300 group-hover:scale-110" aria-hidden>
+                          ▶
+                        </span>
+                      </span>
+                    )}
+                    <span className="absolute right-2 bottom-2 rounded bg-black/60 px-1.5 py-0.5 font-mono text-[10px] text-white">{c.len}</span>
+                  </span>
+                  <span className="block px-3 py-2.5 text-[13px] text-ink">{c.title}</span>
+                </button>
+              ))}
+            </div>
+          )}
+
+          {tab === "sponsor" && (
+            <div className="grid gap-6 md:grid-cols-2">
+              <div>
+                <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-ink-faint mb-3">Formaty współpracy</p>
+                <ul className="space-y-2.5 text-sm text-ink">
+                  {["Lokowanie produktu w streamie", "Własny overlay i komenda na czacie", "Sponsorowany odcinek serii", "Nagroda w turnieju społeczności"].map((f) => (
+                    <li key={f} className="flex gap-3">
+                      <span style={{ color: ACCENT }} aria-hidden>+</span>
+                      {f}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              <div className="rounded-lg border border-line p-5">
+                <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-ink-faint mb-3">Zapytanie od marki</p>
+                <div className="space-y-2.5 text-[13px]">
+                  {["Nazwa marki", "Termin kampanii", "Budżet"].map((f) => (
+                    <div key={f} className="rounded border border-line px-3 py-2 text-ink-faint">{f}</div>
+                  ))}
+                  <div className="rounded px-3 py-2 text-center font-medium text-bg" style={{ background: ACCENT }}>
+                    Wyślij zapytanie
+                  </div>
+                </div>
+                <p className="mt-3 text-[11px] text-ink-faint">Dane o widowni publikujesz tylko te, które zatwierdzisz.</p>
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+      <style>{`@keyframes lkchat{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}`}</style>
+      <figcaption className="mt-4 font-mono text-[11px] leading-relaxed text-ink-faint">
+        Podgląd koncepcji na fikcyjnym kanale. Kliknij zakładki: status na żywo z komunikatem zastępczym, harmonogram w czasie polskim, klipy ładowane dopiero po kliknięciu, strefa dla sponsorów.
+      </figcaption>
+    </figure>
+  );
+}
+</diff>
+
+2026-12-20T21:40:19.347516Z ERROR rmcp::transport::worker: worker quit with fatal: Transport channel closed, when Client(HttpRequest(HttpRequest("error decoding response body")))
+2026-12-20T21:40:19.934536Z ERROR rmcp::transport::worker: worker quit with fatal: Transport channel closed, when Client(HttpRequest(HttpRequest("error decoding response body")))
+2026-12-20T21:40:21.173627Z ERROR rmcp::transport::worker: worker quit with fatal: Transport channel closed, when Client(HttpRequest(HttpRequest("error decoding response body")))
+2026-12-20T21:40:21.317538Z ERROR rmcp::transport::worker: worker quit with fatal: Transport channel closed, when Client(HttpRequest(HttpRequest("error decoding response body")))
+2026-12-20T21:40:21.714987Z ERROR rmcp::transport::worker: worker quit with fatal: Transport channel closed, when Client(HttpRequest(HttpRequest("error decoding response body")))
+ERROR: You’ve hit your usage limit. Upgrade to Pro (https://chatgpt.com/explore/pro), visit https://chatgpt.com/codex/settings/usage to purchase more credits or try again at Dec 21st, 2026 12:21 AM.
+ERROR: You’ve hit your usage limit. Upgrade to Pro (https://chatgpt.com/explore/pro), visit https://chatgpt.com/codex/settings/usage to purchase more credits or try again at Dec 21st, 2026 12:21 AM.
