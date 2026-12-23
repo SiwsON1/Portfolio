@@ -1,7 +1,8 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useRef, useState } from "react";
+import { Anton } from "next/font/google";
+import { useEffect, useState } from "react";
 import { DemoAction, Panels, useTabs } from "@/components/industry/streamer/tabs";
 
 /**
@@ -37,6 +38,9 @@ const CLIPS = [
 ];
 
 const ACCENT = "oklch(86% 0.19 135)";
+const INK = "oklch(14% 0.02 280)";
+
+const anton = Anton({ weight: "400", subsets: ["latin", "latin-ext"], display: "swap", preload: false });
 
 /** Drop merchu: ceny przykladowe, limit serii. */
 const MERCH = [
@@ -74,13 +78,6 @@ function MerchShape({ kind, color }: { kind: string; color: string }) {
 }
 const DROP_SOLD = 113;
 
-const CHAT = [
-  { who: "kuba_gg", msg: "ostatnia runda, dawaj" },
-  { who: "ola.mp4", msg: "ten clutch idzie do klipów" },
-  { who: "nocny_marek", msg: "o której jutro stream?" },
-  { who: "mod_bot", msg: "!plan: harmonogram jest na stronie" },
-];
-
 export function warsawNow() {
   const parts = new Intl.DateTimeFormat("en-GB", {
     timeZone: "Europe/Warsaw",
@@ -116,22 +113,11 @@ function fmtIn(min: number) {
 
 export function StreamerConcept() {
   const { active, tab } = useTabs(TABS, "nk");
-  const [live, setLive] = useState(true);
   const [next, setNext] = useState<ReturnType<typeof nextStream> | null>(null);
   const [today, setToday] = useState<number | null>(null);
   const [playing, setPlaying] = useState<number | null>(null);
-  const [seen, setSeen] = useState(false);
   const [cart, setCart] = useState<Record<string, number>>({});
   const [size, setSize] = useState<Record<string, string>>({ bluza: "M", tee: "M" });
-  const rootRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const el = rootRef.current;
-    if (!el) return;
-    const io = new IntersectionObserver(([e]) => e.isIntersecting && setSeen(true), { threshold: 0.35 });
-    io.observe(el);
-    return () => io.disconnect();
-  }, []);
 
   useEffect(() => {
     const tick = () => {
@@ -144,75 +130,90 @@ export function StreamerConcept() {
   }, []);
 
   const start = (
-    <div className="grid gap-6 lg:grid-cols-5">
-      <div className="lg:col-span-3 relative aspect-video rounded-lg overflow-hidden border border-line" style={{ background: "oklch(16% 0.04 280)" }}>
-        <Image
-          src="/branze/streamerzy/player.webp"
-          alt=""
-          fill
-          sizes="(max-width: 1024px) 90vw, 560px"
-          className={`object-cover transition-[filter,opacity] duration-700 ${live ? "" : "grayscale opacity-35"}`}
-        />
-        <span aria-hidden className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-black/30" />
-        {live ? (
-          <>
-            <span className="absolute left-3 top-3 inline-flex items-center gap-2 rounded bg-[oklch(58%_0.22_25)] px-2 py-1 font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-white">
-              <i className="block size-1.5 rounded-full bg-white motion-safe:animate-pulse" />
-              na żywo
+    <div className="grid gap-5 lg:grid-cols-[1.5fr_1fr]">
+      <div className="flex flex-col gap-3">
+        <button
+          type="button"
+          onClick={() => setPlaying((p) => (p === 2 ? null : 2))}
+          aria-pressed={playing === 2}
+          className="group relative block aspect-video overflow-hidden rounded-xl text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-peach"
+        >
+          <Image
+            src="/branze/streamerzy/klip-3.webp"
+            alt=""
+            fill
+            sizes="(max-width: 1024px) 90vw, 600px"
+            className={`object-cover transition duration-700 group-hover:scale-[1.03] ${playing === 2 ? "blur-sm brightness-50" : ""}`}
+          />
+          <span aria-hidden className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/10 to-transparent" />
+          <span className="absolute left-4 top-4 rounded-sm px-2 py-1 text-[11px] font-bold uppercase text-black" style={{ background: ACCENT }}>
+            Klip tygodnia
+          </span>
+          {playing === 2 ? (
+            <span className="absolute inset-0 grid place-items-center p-4 text-center text-[13px] text-white">Tu ładuje się odtwarzacz. Dopiero teraz, po kliknięciu.</span>
+          ) : (
+            <span className="absolute inset-x-4 bottom-4 flex items-end justify-between gap-4">
+              <span className={`${anton.className} block text-[clamp(1.5rem,1rem+1.6vw,2.4rem)] uppercase leading-[0.95] text-white`}>Najgorszy skok w historii kanału</span>
+              <span aria-hidden className="grid size-14 shrink-0 place-items-center rounded-full text-black transition-transform duration-300 group-hover:scale-110" style={{ background: ACCENT }}>
+                <svg viewBox="0 0 24 24" className="size-5 translate-x-px fill-current"><path d="M7 4.5v15l12-7.5z" /></svg>
+              </span>
             </span>
-            <span className="absolute right-3 top-3 rounded bg-black/50 px-2 py-1 font-mono text-[10px] text-white/80">Twitch</span>
-            <span className="absolute left-3 top-11 rounded bg-black/45 px-2 py-0.5 font-mono text-[10px] text-white/80">1 284 widzów</span>
-            <ul className="absolute right-3 bottom-14 w-[62%] sm:w-[48%] space-y-1.5" aria-label="Przykładowy czat">
-              {CHAT.map((c, i) => (
-                <li
-                  key={c.who}
-                  className={`${i < 3 ? "hidden sm:block" : ""} rounded bg-black/60 px-2 py-1 text-[11px] leading-snug text-white/90 backdrop-blur-sm ${seen ? "motion-safe:animate-[lkchat_0.6s_ease-out_both]" : "motion-safe:opacity-0"}`}
-                  style={{ animationDelay: `${0.3 + i * 0.6}s` }}
-                >
-                  <b className="font-medium" style={{ color: ACCENT }}>{c.who}</b> {c.msg}
-                </li>
-              ))}
-            </ul>
-            <p className="absolute left-4 bottom-4 right-4 text-white text-sm md:text-base">Wieczór z widzami: plan na sezon i Wasze pytania.</p>
-          </>
-        ) : (
-          <div className="absolute inset-0 grid place-items-center p-6 text-center">
-            <p className="text-white/85 text-sm max-w-[22ch]">
-              Teraz offline. Następny stream <span className="text-white">{next ? `${next.slot.label} ${next.slot.time}` : "wkrótce"}</span>.
-            </p>
-          </div>
-        )}
+          )}
+        </button>
+        <div className="grid grid-cols-3 gap-3">
+          {[0, 1, 3].map((i) => (
+            <button
+              key={i}
+              type="button"
+              onClick={() => setPlaying((p) => (p === i ? null : i))}
+              aria-pressed={playing === i}
+              aria-label={`Klip: ${CLIPS[i].title}`}
+              className="group relative aspect-video overflow-hidden rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-peach"
+            >
+              <Image src={CLIPS[i].img} alt="" fill sizes="200px" className={`object-cover transition duration-500 group-hover:scale-105 ${playing === i ? "blur-sm brightness-50" : ""}`} />
+              <span aria-hidden className="absolute inset-0 bg-black/25 transition-colors group-hover:bg-black/0" />
+              <span className="absolute bottom-1.5 right-1.5 rounded-sm bg-black/70 px-1.5 py-0.5 font-mono text-[10px] text-white">{CLIPS[i].len}</span>
+            </button>
+          ))}
+        </div>
       </div>
-      <div className="lg:col-span-2 flex flex-col gap-4">
-        <div className="rounded-lg border border-line p-4">
-          <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-ink-faint mb-2">Najbliższy stream</p>
-          <p className="text-ink text-lg leading-tight">{next ? next.slot.topic : "…"}</p>
-          <p className="mt-1 font-mono text-[12px]" style={{ color: ACCENT }}>
-            {next ? `${next.slot.label} ${next.slot.time} · ${fmtIn(next.inMin)}` : "\u00a0"}
+
+      <div className="flex flex-col gap-3">
+        <div className="rounded-xl p-5 text-black" style={{ background: ACCENT }}>
+          <p className="text-[13px] font-semibold">Następny stream</p>
+          <p className={`${anton.className} mt-1 text-[clamp(2.6rem,1.6rem+3vw,4.2rem)] uppercase leading-[0.9]`}>
+            {next ? `${next.slot.label} ${next.slot.time}` : "\u00a0"}
           </p>
+          <p className="mt-2 text-[15px] font-medium">{next ? next.slot.topic : "\u00a0"}</p>
+          <p className="mt-0.5 text-[13px] opacity-75">{next ? `${fmtIn(next.inMin)}, Twój czas` : "\u00a0"}</p>
         </div>
         <DemoAction
           note="U Ciebie: link do Twojego serwera."
-          className="w-full rounded-lg px-4 py-3 text-left text-[13px] font-medium text-white hover:brightness-110 transition"
-          style={{ background: "oklch(48% 0.2 275)" }}
+          className="w-full rounded-xl px-5 py-4 text-left text-[15px] font-semibold text-white transition hover:brightness-110"
+          style={{ background: "oklch(52% 0.2 275)" }}
         >
-          Dołącz na Discordzie <span aria-hidden>→</span>
+          Wbijaj na Discorda <span aria-hidden>→</span>
         </DemoAction>
-        <button
-          type="button"
-          onClick={() => setLive((v) => !v)}
-          aria-pressed={!live}
-          className="mt-auto self-start min-h-11 rounded-full border border-dashed border-peach/60 px-4 font-mono text-[11px] text-peach hover:bg-peach/10 transition-colors"
-        >
-          {live ? "Pokaż stan offline" : "Pokaż stan na żywo"}
-        </button>
+        <ul className="grid grid-cols-2 gap-2 text-[13px]">
+          {[
+            ["Twitch", "nadaję"],
+            ["YouTube", "VOD-y i shorty"],
+            ["Kick", "niedziele"],
+            ["TikTok", "klipy"],
+          ].map(([n, d]) => (
+            <li key={n} className="rounded-lg border border-white/10 px-3 py-2.5">
+              <span className="block font-semibold text-white">{n}</span>
+              <span className="block text-[12px] text-white/55">{d}</span>
+            </li>
+          ))}
+        </ul>
       </div>
     </div>
   );
 
   const plan = (
     <div>
-      <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-ink-faint mb-4">Czas polski · zmieniasz w panelu, bez nowych grafik</p>
+      <p className="mb-4 text-[13px] text-ink-mute">Czas polski. Zmieniasz w panelu, bez nowych grafik.</p>
       <ul className="divide-y divide-line border-y border-line">
         {SCHEDULE.map((s) => (
           <li key={s.label} className="grid grid-cols-[2.5rem_3.25rem_1fr] sm:grid-cols-[3rem_3.5rem_1fr_auto] items-baseline gap-x-3 gap-y-0.5 py-3 text-sm">
@@ -343,7 +344,7 @@ export function StreamerConcept() {
   const sponsor = (
     <div className="grid gap-6 md:grid-cols-2">
       <div>
-        <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-ink-faint mb-3">Formaty współpracy</p>
+        <p className="mb-3 text-[13px] font-semibold text-ink">Formaty współpracy</p>
         <ul className="space-y-2.5 text-sm text-ink">
           {["Lokowanie produktu w streamie", "Własny overlay i komenda na czacie", "Sponsorowany odcinek serii", "Nagroda w turnieju społeczności"].map((f) => (
             <li key={f} className="flex gap-3">
@@ -354,7 +355,7 @@ export function StreamerConcept() {
         </ul>
       </div>
       <div className="rounded-lg border border-line p-5">
-        <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-ink-faint mb-3">Zapytanie od marki</p>
+        <p className="mb-3 text-[13px] font-semibold text-ink">Zapytanie od marki</p>
         <div className="space-y-2.5 text-[13px]">
           {["Nazwa marki", "Termin kampanii", "Budżet"].map((f) => (
             <div key={f} aria-hidden className="rounded border border-line px-3 py-2 text-ink-faint">{f}</div>
@@ -373,21 +374,26 @@ export function StreamerConcept() {
   );
 
   return (
-    <div ref={rootRef} style={{ background: "oklch(11% 0.02 280)" }}>
-      <div className="flex flex-wrap items-center justify-between gap-4 px-5 md:px-8 pt-6">
-        <p className="font-mono text-sm font-bold tracking-[0.3em]" style={{ color: ACCENT }}>WIECZNY RESPAWN</p>
-        <div role="tablist" aria-label="Podstrony strony kanału Wieczny Respawn" className="grid w-full grid-cols-3 gap-1 py-1 sm:flex sm:w-auto">
+    <div style={{ background: INK }}>
+      <div className="relative overflow-hidden px-5 pb-4 pt-6 md:px-8" style={{ background: ACCENT }}>
+        <span aria-hidden className={`${anton.className} pointer-events-none absolute -right-4 -top-6 select-none text-[9rem] leading-none text-black/[0.07] md:text-[13rem]`}>GG</span>
+        <div className="relative flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
+          <p className={`${anton.className} text-[clamp(2.4rem,1.2rem+4.4vw,5rem)] uppercase leading-[0.85] text-black`}>
+            Wieczny<br />Respawn
+          </p>
+        <div role="tablist" aria-label="Podstrony strony kanału Wieczny Respawn" className="grid w-full grid-cols-3 gap-1 sm:flex sm:w-auto">
           {TABS.map((t, i) => (
             <button
               key={t}
               {...tab(t, i)}
-              className={`min-h-11 sm:min-h-9 rounded-full px-3 sm:px-3.5 text-[13px] transition-colors duration-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-peach ${
-                active === t ? "bg-ink text-bg" : "text-ink-mute hover:text-ink"
+              className={`min-h-11 sm:min-h-9 rounded-full px-3 sm:px-3.5 text-[13px] font-semibold transition-colors duration-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black ${
+                active === t ? "bg-black text-white" : "text-black/70 hover:bg-black/10 hover:text-black"
               }`}
             >
               {LABELS[t]}
             </button>
           ))}
+        </div>
         </div>
       </div>
       <Panels
@@ -402,7 +408,6 @@ export function StreamerConcept() {
           { id: "sponsor", node: sponsor },
         ]}
       />
-      <style>{`@keyframes lkchat{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}`}</style>
     </div>
   );
 }
