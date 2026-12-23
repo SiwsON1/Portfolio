@@ -63,7 +63,42 @@ export function ConceptTravel() {
   const [stop, setStop] = useState(3);
   const [time, setTime] = useState<string | null>(null);
   const [drawn, setDrawn] = useState(false);
+  const [train, setTrain] = useState<{ x: number; y: number }>({ x: STOPS[3].x, y: STOPS[3].y });
   const mapRef = useRef<SVGSVGElement>(null);
+  const pathRef = useRef<SVGPathElement>(null);
+  const fracRef = useRef(3 / (STOPS.length - 1));
+
+  // Pociag jedzie po torze do wybranego przystanku.
+  useEffect(() => {
+    const path = pathRef.current;
+    if (!path) return;
+    const total = path.getTotalLength();
+    const lens = STOPS.map((_, i) => {
+      let lo = 0, hi = total;
+      for (let k = 0; k < 24; k++) {
+        const mid = (lo + hi) / 2;
+        const pt = path.getPointAtLength(mid);
+        if (pt.x < STOPS[i].x) lo = mid; else hi = mid;
+      }
+      return (lo + hi) / 2;
+    });
+    const from = fracRef.current * total;
+    const to = lens[stop];
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const dur = reduce ? 0 : 1200;
+    const t0 = performance.now();
+    let raf = 0;
+    const step = (now: number) => {
+      const k = dur ? Math.min(1, (now - t0) / dur) : 1;
+      const e = 1 - Math.pow(1 - k, 3);
+      const pt = path.getPointAtLength(from + (to - from) * e);
+      setTrain({ x: pt.x, y: pt.y });
+      if (k < 1) raf = requestAnimationFrame(step);
+      else fracRef.current = to / total;
+    };
+    raf = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(raf);
+  }, [stop]);
 
   useEffect(() => {
     const tick = () => setTime(localTime(STOPS[stop].tz));
@@ -86,7 +121,8 @@ export function ConceptTravel() {
     <div className="grid gap-5 md:grid-cols-[1.4fr_1fr]">
       <div className="relative overflow-hidden rounded-[2rem]" style={{ background: COBALT_DEEP }}>
         <svg ref={mapRef} viewBox="0 0 410 210" className="block w-full" role="group" aria-label="Mapa trasy z przystankami">
-          <path d={PATH} fill="none" stroke={WHITE} strokeOpacity="0.18" strokeWidth="2" strokeDasharray="2 6" />
+          <path d={PATH} fill="none" stroke={WHITE} strokeOpacity="0.16" strokeWidth="9" strokeDasharray="1.5 5" />
+          <path ref={pathRef} d={PATH} fill="none" stroke={WHITE} strokeOpacity="0.22" strokeWidth="1.5" />
           <path
             d={PATH}
             fill="none"
@@ -106,6 +142,12 @@ export function ConceptTravel() {
               </text>
             </g>
           ))}
+          <g transform={`translate(${train.x} ${train.y})`} aria-hidden>
+            <circle r="16" fill={LIME} opacity="0.18" className="motion-safe:animate-ping" style={{ transformOrigin: "center", transformBox: "fill-box" }} />
+            <rect x="-14" y="-9" width="28" height="18" rx="4" fill={WHITE} stroke={COBALT_DEEP} strokeWidth="2.5" />
+            <rect x="-9" y="-5" width="7" height="5" rx="1" fill={COBALT_DEEP} />
+            <rect x="2" y="-5" width="7" height="5" rx="1" fill={COBALT_DEEP} />
+          </g>
         </svg>
         <div className="flex flex-wrap gap-1.5 px-4 pb-4">
           {STOPS.map((p, i) => (
@@ -122,16 +164,39 @@ export function ConceptTravel() {
           ))}
         </div>
       </div>
-      <div className="flex flex-col justify-between gap-4 rounded-[2rem] p-5" style={{ background: WHITE, color: COBALT_DEEP }}>
-        <div>
-          <p className="text-[11px] font-semibold uppercase tracking-[0.2em] opacity-70">Dzień {s.day} z 15</p>
-          <p className={`${display.className} mt-1 text-[clamp(1.5rem,1rem+1.6vw,2.2rem)] leading-[0.95] uppercase`}>{s.city}</p>
-          <p className="mt-3 text-[14px] leading-snug">{s.ep}</p>
+      <div className="relative flex flex-col rounded-[1.5rem]" style={{ background: WHITE, color: COBALT_DEEP }}>
+        <div className="p-5 pb-4">
+          <div className="flex items-center justify-between text-[12px] font-semibold">
+            <span>Bilet na odcinek</span>
+            <span className="rounded-full px-2.5 py-1" style={{ background: COBALT, color: WHITE }}>dzień {s.day} z 15</span>
+          </div>
+          <div className="mt-4 flex items-center gap-3">
+            <span className="text-[13px] opacity-70">{STOPS[Math.max(0, stop - 1)].city}</span>
+            <span aria-hidden className="h-px flex-1 border-t-2 border-dashed" style={{ borderColor: COBALT }} />
+            <span aria-hidden className="text-lg">→</span>
+          </div>
+          <p className={`${display.className} mt-1 text-[clamp(1.8rem,1.1rem+2vw,2.6rem)] leading-[0.95] uppercase`}>{s.city}</p>
+          <p className="mt-3 text-[14px] font-medium leading-snug">{s.ep}</p>
+          <dl className="mt-4 grid grid-cols-3 gap-2 text-[11px]">
+            <div><dt className="opacity-60">Wagon</dt><dd className="text-[15px] font-bold">7</dd></div>
+            <div><dt className="opacity-60">Miejsce</dt><dd className="text-[15px] font-bold">54</dd></div>
+            <div><dt className="opacity-60">Kuszetka</dt><dd className="text-[15px] font-bold">górna</dd></div>
+          </dl>
         </div>
-        <div className="rounded-2xl p-4" style={{ background: COBALT, color: WHITE }} aria-live="polite">
-          <p className="text-[10px] uppercase tracking-[0.2em] opacity-75">Czas lokalny tam teraz</p>
-          <p className={`${display.className} text-3xl tabular-nums`} style={{ color: LIME }}>{time ?? "--:--"}</p>
-          <p className="text-[11px] opacity-75">{s.tz.replace("_", " ")}</p>
+        <div aria-hidden className="relative mx-5 border-t-2 border-dotted" style={{ borderColor: "oklch(36% 0.22 265 / 0.3)" }}>
+          <span className="absolute -left-8 -top-3 size-6 rounded-full" style={{ background: COBALT }} />
+          <span className="absolute -right-8 -top-3 size-6 rounded-full" style={{ background: COBALT }} />
+        </div>
+        <div className="flex items-end justify-between gap-3 p-5 pt-4" aria-live="polite">
+          <div>
+            <p className="text-[12px] opacity-70">Czas lokalny tam teraz</p>
+            <p className={`${display.className} text-4xl tabular-nums`}>{time ?? "--:--"}</p>
+          </div>
+          <svg aria-hidden viewBox="0 0 60 24" className="h-8 w-20">
+            {Array.from({ length: 20 }, (_, i) => (
+              <rect key={i} x={i * 3} y="0" width={i % 3 === 0 ? 2 : 1} height="24" fill={COBALT_DEEP} />
+            ))}
+          </svg>
         </div>
       </div>
     </div>
@@ -205,17 +270,23 @@ export function ConceptTravel() {
 
   return (
     <div className="relative overflow-hidden" style={{ background: COBALT, color: WHITE }}>
-      <span aria-hidden className="pointer-events-none absolute -right-20 -top-24 size-56 rounded-[42%_58%_63%_37%/41%_44%_56%_59%] motion-safe:animate-[opblob_14s_ease-in-out_infinite]" style={{ background: LIME }} />
       <div className="relative flex items-end justify-between gap-4 px-5 pt-6 md:px-8">
-        <p className={`${display.className} text-[clamp(1.6rem,1rem+2.6vw,3rem)] uppercase leading-[0.9]`}>
+        <p className={`${display.className} text-[clamp(2rem,1rem+3.4vw,4rem)] uppercase leading-[0.88]`}>
           Nocny
           <br />
           <span style={{ color: LIME }}>Skład</span>
         </p>
-        <span className="mb-1 inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-full px-3 py-1.5 text-[11px] font-semibold" style={{ background: COBALT_DEEP }}>
-          <i className="block size-1.5 rounded-full motion-safe:animate-pulse" style={{ background: LIME }} />
-          w trasie: dzień {s.day}
-        </span>
+        <div className="mb-1 hidden overflow-hidden rounded-lg font-mono text-[12px] sm:block" style={{ background: "oklch(14% 0.03 265)" }} aria-label="Tablica odjazdów">
+          {STOPS.map((p, i) => (
+            <div key={p.city} className="flex items-center gap-3 border-b px-3 py-1 last:border-b-0" style={{ borderColor: "oklch(100% 0 0 / 0.08)" }}>
+              <span className="w-12 tabular-nums" style={{ color: LIME }}>dz. {String(p.day).padStart(2, "0")}</span>
+              <span className="w-20 uppercase tracking-[0.08em]" style={{ color: i === stop ? LIME : WHITE }}>{p.city}</span>
+              <span className="w-24 text-right" style={{ color: i < stop ? "oklch(98% 0.01 265 / 0.5)" : i === stop ? LIME : WHITE }}>
+                {i < stop ? "zaliczony" : i === stop ? "● na żywo" : `za ${p.day - s.day} dni`}
+              </span>
+            </div>
+          ))}
+        </div>
       </div>
       <Panels
         active={active}
@@ -243,7 +314,6 @@ export function ConceptTravel() {
           </button>
         ))}
       </div>
-      <style>{`@keyframes opblob{0%,100%{border-radius:42% 58% 63% 37%/41% 44% 56% 59%}50%{border-radius:58% 42% 38% 62%/55% 38% 62% 45%}}`}</style>
     </div>
   );
 }
