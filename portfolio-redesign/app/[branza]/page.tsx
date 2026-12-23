@@ -7,7 +7,7 @@ import { services } from "@/lib/services";
 import { projects } from "@/lib/projects";
 import { plainText, renderInlineLinks } from "@/lib/renderInlineLinks";
 import { IndustryHeroVisual } from "@/components/industry/IndustryHeroVisual";
-import { StreamerHeroFan } from "@/components/industry/streamer/StreamerHeroFan";
+import { StreamerLiveStage } from "@/components/industry/streamer/StreamerLiveStage";
 import { StreamerModuleProof, StreamerShowcase } from "@/components/industry/StreamerShowcase";
 import { StreamerPains } from "@/components/industry/streamer/StreamerPains";
 import { breadcrumbsSchema } from "@/lib/breadcrumbs";
@@ -75,6 +75,7 @@ export default async function BranzaPage({
   if (!ind) notFound();
 
   const idx = branchIndustries.findIndex((x) => x.slug === branza);
+  const isStreamer = ind.inProgress?.concept === "streamer";
   const next = branchIndustries[(idx + 1) % branchIndustries.length];
   const prev = branchIndustries[(idx - 1 + branchIndustries.length) % branchIndustries.length];
 
@@ -147,15 +148,15 @@ export default async function BranzaPage({
           <span className="hidden md:inline">{ind.title}</span>
         </div>
 
-        <div className="relative grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
-          <div className="md:col-span-2">
+        <div className={`relative grid grid-cols-1 items-center ${isStreamer ? "gap-12 lg:grid-cols-12 lg:gap-14" : "gap-8 md:grid-cols-12"}`}>
+          <div className={isStreamer ? "hidden" : "md:col-span-2"}>
             <p className="eyebrow">{ind.local?.city ?? "Branża"}</p>
           </div>
-          <div className="md:col-span-7">
+          <div className={isStreamer ? "lg:col-span-5" : "md:col-span-7"}>
             <h1
               className="display text-ink"
               style={{
-                fontSize: "clamp(1.85rem, 0.9rem + 4vw, 5rem)",
+                fontSize: isStreamer ? "clamp(2.4rem, 1rem + 3.6vw, 4.5rem)" : "clamp(1.85rem, 0.9rem + 4vw, 5rem)",
                 lineHeight: 1.04,
                 letterSpacing: "-0.025em",
               }}
@@ -169,21 +170,21 @@ export default async function BranzaPage({
               {ind.lead}
             </p>
             {ind.inProgress?.concept === "streamer" && (
-              <div className="mt-10 flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-6">
+              <div className="mt-10 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-6">
                 <Link
                   href="/kontakt"
-                  className="inline-flex min-h-12 items-center justify-center gap-3 bg-peach px-8 font-mono text-xs uppercase tracking-[0.22em] text-bg shadow-[0_12px_40px_-12px_rgba(232,178,134,0.55)] transition-colors hover:bg-peach-deep"
+                  className="inline-flex min-h-12 items-center justify-center gap-3 whitespace-nowrap bg-peach px-7 font-mono text-xs uppercase tracking-[0.16em] text-bg shadow-[0_12px_40px_-12px_rgba(232,178,134,0.55)] transition-colors hover:bg-peach-deep"
                 >
                   Wyceń stronę dla kanału <span aria-hidden>→</span>
                 </Link>
-                <a href="#podglad" className="inline-flex min-h-12 items-center justify-center font-mono text-[12px] uppercase tracking-[0.2em] text-ink-mute transition-colors hover:text-peach sm:justify-start">
+                <a href="#podglad" className="inline-flex min-h-12 items-center justify-center whitespace-nowrap font-mono text-[12px] uppercase tracking-[0.16em] text-ink-mute transition-colors hover:text-peach sm:justify-start">
                   Zobacz cztery koncepcje <span aria-hidden className="ml-2">↓</span>
                 </a>
               </div>
             )}
           </div>
-          <div className={`md:col-span-3 hidden ${ind.inProgress?.concept === "streamer" ? "lg:block" : "md:block"}`}>
-            {ind.inProgress?.concept === "streamer" ? <StreamerHeroFan /> : <IndustryHeroVisual slug={ind.slug} />}
+          <div className={isStreamer ? "lg:col-span-7" : "md:col-span-3 hidden md:block"}>
+            {isStreamer ? <StreamerLiveStage /> : <IndustryHeroVisual slug={ind.slug} />}
           </div>
         </div>
 
