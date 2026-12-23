@@ -1,17 +1,10 @@
 import Image from "next/image";
 import Link from "next/link";
 import { siDiscord, siKick, siTwitch, siYoutube } from "simple-icons";
-import { StreamerConcept } from "@/components/industry/StreamerConcept";
+import { ConceptSwitcher } from "@/components/industry/streamer/ConceptSwitcher";
 import { projects } from "@/lib/projects";
 
 const PLATFORMS = [siTwitch, siYoutube, siKick, siDiscord];
-
-const NOTES = [
-  { pos: "left-[-13.5rem] top-[14%]", tag: "Status kanału", text: "na żywo albo komunikat, gdy jesteś offline", delay: "0s" },
-  { pos: "right-[-13.5rem] top-[30%]", tag: "Panel", text: "harmonogram zmieniasz sam, bez nowych grafik", delay: "1.2s" },
-  { pos: "left-[-13.5rem] bottom-[22%]", tag: "Klipy", text: "odtwarzacz ładuje się dopiero po kliknięciu", delay: "0.6s" },
-  { pos: "right-[-13.5rem] bottom-[6%]", tag: "Sponsorzy", text: "formaty współpracy i formularz dla marek", delay: "1.8s" },
-];
 
 /** Pokaz koncepcji strony streamera zaraz pod naglowkiem landingu. */
 export function StreamerShowcase() {
@@ -19,54 +12,20 @@ export function StreamerShowcase() {
     <section id="podglad" className="scroll-mt-24 relative overflow-hidden px-6 py-24 md:px-10 md:py-32 border-t border-line">
       <div className="grid grid-cols-1 md:grid-cols-12 gap-8 mb-14 md:mb-20">
         <aside className="md:col-span-3">
-          <p className="eyebrow mb-2">00 — Projekt pokazowy</p>
-          <p className="text-ink-faint text-sm font-mono">Makieta jest interaktywna, kliknij zakładki.</p>
+          <p className="eyebrow mb-2">00 — Cztery koncepcje</p>
+          <p className="text-ink-faint text-sm font-mono">Fikcyjne kanały, makiety do klikania.</p>
         </aside>
         <div className="md:col-span-9">
           <h2 className="display text-h1 text-ink">
             Cały kanał pod <em>jednym adresem</em>
           </h2>
           <p className="mt-6 max-w-2xl text-ink-mute text-lg leading-relaxed">
-            Tak może wyglądać Twoja strona: status transmisji, odliczanie do kolejnego streamu, harmonogram, klipy i strefa dla sponsorów. Kanał NOKTURN jest fikcyjny, a dane przykładowe. W Twojej stronie te same moduły podłączam do Twoich platform i do panelu.
+            Cztery strony dla czterech rodzajów kanałów: gry, sety DJ z winyli, podróże IRL i nauka szachów. Każda ma inny wygląd i inny moduł, który działa po kliknięciu. Kanały wymyśliłem, a dane są przykładowe. W Twojej stronie te same moduły podłączam do Twoich platform i do panelu.
           </p>
         </div>
       </div>
 
-      <div className="relative mx-auto max-w-[68rem] 2xl:max-w-[58rem] [perspective:1800px]">
-        {/* Poswiata za ramka */}
-        <div aria-hidden className="pointer-events-none absolute -inset-x-[10%] -inset-y-[18%] -z-0 opacity-80"
-          style={{
-            background:
-              "radial-gradient(40% 45% at 22% 35%, oklch(45% 0.2 300 / 0.55), transparent 70%), radial-gradient(35% 40% at 82% 70%, oklch(70% 0.2 135 / 0.28), transparent 70%)",
-            filter: "blur(40px)",
-          }}
-        />
-        <div className="relative transition-transform duration-[900ms] ease-[cubic-bezier(0.16,1,0.3,1)] lg:[transform:rotateX(5deg)] motion-reduce:transform-none">
-          <StreamerConcept />
-        </div>
-
-        {NOTES.map((n) => (
-          <div
-            key={n.tag}
-            aria-hidden
-            className={`absolute ${n.pos} hidden 2xl:block w-48 rounded-xl border border-border-strong bg-bg-elev/90 p-4 backdrop-blur-md shadow-[0_20px_60px_-20px_rgba(0,0,0,0.8)] motion-safe:animate-[lkfloat_6s_ease-in-out_infinite]`}
-            style={{ animationDelay: n.delay }}
-          >
-            <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-peach mb-1.5">{n.tag}</p>
-            <p className="text-[13px] leading-snug text-ink">{n.text}</p>
-          </div>
-        ))}
-      </div>
-
-      {/* Lista modulow na mniejszych ekranach (zamiast latajacych opisow) */}
-      <ul className="2xl:sr-only mt-10 grid grid-cols-1 sm:grid-cols-2 gap-3">
-        {NOTES.map((n) => (
-          <li key={n.tag} className="rounded-xl border border-line p-4">
-            <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-peach mb-1">{n.tag}</p>
-            <p className="text-[14px] text-ink-mute">{n.text}</p>
-          </li>
-        ))}
-      </ul>
+      <ConceptSwitcher />
 
       <div className="mt-12 flex flex-col sm:flex-row gap-3 sm:gap-6 sm:items-center">
         <Link
@@ -96,8 +55,7 @@ export function StreamerShowcase() {
         </ul>
       </div>
 
-      <style>{`@keyframes lkfloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}`}</style>
-    </section>
+          </section>
   );
 }
 

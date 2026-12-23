@@ -8,6 +8,7 @@ import { projects } from "@/lib/projects";
 import { plainText, renderInlineLinks } from "@/lib/renderInlineLinks";
 import { IndustryHeroVisual } from "@/components/industry/IndustryHeroVisual";
 import { StreamerModuleProof, StreamerShowcase } from "@/components/industry/StreamerShowcase";
+import { StreamerPains } from "@/components/industry/streamer/StreamerPains";
 import { breadcrumbsSchema } from "@/lib/breadcrumbs";
 import { areaServed, jsonLd, personRef, SITE_URL } from "@/lib/schema";
 import { SEO_BLOCKS } from "@/lib/seoBlocks";
@@ -242,6 +243,9 @@ export default async function BranzaPage({
             </h2>
           </div>
         </div>
+        {ind.inProgress?.concept === "streamer" ? (
+          <StreamerPains pains={ind.pains} />
+        ) : (
         <ol className="border-t border-line">
           {ind.pains.map((p, i) => (
             <li
@@ -273,6 +277,7 @@ export default async function BranzaPage({
             </li>
           ))}
         </ol>
+        )}
       </section>
 
       {/* 03 CZEGO WYMAGA */}
