@@ -26,11 +26,11 @@ const LABELS: Record<(typeof TABS)[number], string> = {
 };
 
 const TRACKS = [
-  { id: "a", title: "Disco z piwnicy", note: "italo, 1983", votes: 41 },
-  { id: "b", title: "Funk na dwa gramofony", note: "rare groove", votes: 36 },
-  { id: "c", title: "Polski jazz nocą", note: "wydanie Polskich Nagrań", votes: 29 },
-  { id: "d", title: "Boogie do rana", note: "12 cali, singiel", votes: 22 },
-  { id: "e", title: "Soul z drugiej strony", note: "strona B", votes: 17 },
+  { id: "a", title: "Disco z piwnicy", note: "italo, 1983", votes: 12 },
+  { id: "b", title: "Funk na dwa gramofony", note: "rare groove", votes: 11 },
+  { id: "c", title: "Polski jazz nocą", note: "wydanie Polskich Nagrań", votes: 10 },
+  { id: "d", title: "Boogie do rana", note: "12 cali, singiel", votes: 9 },
+  { id: "e", title: "Soul z drugiej strony", note: "strona B", votes: 9 },
 ];
 
 const ROW = 56;
@@ -100,11 +100,11 @@ export function ConceptVinyl() {
   const [spinning, setSpinning] = useState(true);
   const [open, setOpen] = useState<number | null>(null);
 
-  const order = useMemo(() => [...TRACKS].sort((a, b) => votes[b.id] - votes[a.id]).map((t) => t.id), [votes]);
+  const order = useMemo(() => [...TRACKS].sort((a, b) => votes[b.id] - votes[a.id] || Number(voted.has(b.id)) - Number(voted.has(a.id))).map((t) => t.id), [votes, voted]);
 
   const vote = (id: string) => {
     if (voted.has(id)) return;
-    setVotes((v) => ({ ...v, [id]: v[id] + 8 }));
+    setVotes((v) => ({ ...v, [id]: v[id] + 1 }));
     setVoted((s) => new Set(s).add(id));
   };
 

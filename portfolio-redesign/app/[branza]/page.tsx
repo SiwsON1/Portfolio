@@ -167,6 +167,19 @@ export default async function BranzaPage({
             >
               {ind.lead}
             </p>
+            {ind.inProgress?.concept === "streamer" && (
+              <div className="mt-10 flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-6">
+                <Link
+                  href="/kontakt"
+                  className="inline-flex min-h-12 items-center justify-center gap-3 bg-peach px-8 font-mono text-xs uppercase tracking-[0.22em] text-bg shadow-[0_12px_40px_-12px_rgba(232,178,134,0.55)] transition-colors hover:bg-peach-deep"
+                >
+                  Wyceń stronę dla kanału <span aria-hidden>→</span>
+                </Link>
+                <a href="#podglad" className="inline-flex min-h-12 items-center justify-center font-mono text-[12px] uppercase tracking-[0.2em] text-ink-mute transition-colors hover:text-peach sm:justify-start">
+                  Zobacz cztery koncepcje <span aria-hidden className="ml-2">↓</span>
+                </a>
+              </div>
+            )}
           </div>
           <div className="md:col-span-3 hidden md:block">
             <IndustryHeroVisual slug={ind.slug} />
@@ -174,7 +187,7 @@ export default async function BranzaPage({
         </div>
 
         {/* Mobile: scena pod leadem, węższa, żeby nie spychała treści */}
-        <div className="md:hidden mt-12 max-w-[15rem] mx-auto">
+        <div className={`md:hidden mt-12 max-w-[15rem] mx-auto ${ind.inProgress?.concept === "streamer" ? "hidden" : ""}`}>
           <IndustryHeroVisual slug={ind.slug} />
         </div>
 
@@ -216,7 +229,7 @@ export default async function BranzaPage({
       {ind.inProgress?.concept === "streamer" && <StreamerShowcase />}
 
       {/* 01 WSTĘP */}
-      <section className="px-6 py-24 md:px-10 md:py-32 border-t border-line">
+      <section className="px-6 py-24 md:px-10 md:py-32 border-t border-line cv-auto">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-12">
           <aside className="md:col-span-3">
             <p className="eyebrow mb-2">01 — Wstęp</p>
@@ -231,7 +244,7 @@ export default async function BranzaPage({
       </section>
 
       {/* 02 CO ZWYKLE NIE DZIAŁA */}
-      <section className="px-6 py-24 md:px-10 md:py-32 border-t border-line">
+      <section className="px-6 py-24 md:px-10 md:py-32 border-t border-line cv-auto">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-8 mb-16">
           <aside className="md:col-span-3">
             <p className="eyebrow mb-2">02 — Diagnoza</p>
@@ -281,7 +294,7 @@ export default async function BranzaPage({
       </section>
 
       {/* 03 CZEGO WYMAGA */}
-      <section className="px-6 py-24 md:px-10 md:py-32 border-t border-line">
+      <section className="px-6 py-24 md:px-10 md:py-32 border-t border-line cv-auto">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-8 mb-16">
           <aside className="md:col-span-3">
             <p className="eyebrow mb-2">03 — Zakres</p>
@@ -422,7 +435,7 @@ export default async function BranzaPage({
 
 
       {/* PASEK ZAUFANIA + CTA w połowie strony */}
-      <section className="px-6 py-14 md:px-10 md:py-16 border-t border-line">
+      <section className="px-6 py-14 md:px-10 md:py-16 border-t border-line cv-auto">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
           <dl className="md:col-span-7 grid grid-cols-1 sm:grid-cols-3 gap-6">
             {[
@@ -461,7 +474,7 @@ export default async function BranzaPage({
       </section>
 
       {/* 05 PROCES — poziomy stepper, inny rytm niż pozostałe sekcje */}
-      <section className="px-6 py-24 md:px-10 md:py-32 border-t border-line">
+      <section className="px-6 py-24 md:px-10 md:py-32 border-t border-line cv-auto">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-8 mb-16">
           <aside className="md:col-span-3">
             <p className="eyebrow mb-2">05 — Proces</p>
@@ -494,7 +507,7 @@ export default async function BranzaPage({
       </section>
 
       {/* ODSIEW — wąska kolumna, celowo inny rytm i inny ton */}
-      <section className="px-6 py-20 md:px-10 md:py-24 border-t border-line">
+      <section className="px-6 py-20 md:px-10 md:py-24 border-t border-line cv-auto">
         <div className="max-w-3xl mx-auto text-center">
           <p className="eyebrow mb-6">Uczciwie</p>
           <h2
@@ -517,7 +530,7 @@ export default async function BranzaPage({
       </section>
 
       {/* 06 CZYM TO ROBIĘ */}
-      <section className="px-6 py-24 md:px-10 md:py-32 border-t border-line">
+      <section className="px-6 py-24 md:px-10 md:py-32 border-t border-line cv-auto">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-8 mb-16">
           <aside className="md:col-span-3">
             <p className="eyebrow mb-2">06 — Warsztat</p>

@@ -740,3 +740,9 @@ html.lenis body {
 /* start od 0.01, bo Chrome nie liczy do LCP elementów z opacity 0; pokazanie po 1,2 s jak wcześniej. */
 .cb-enter { opacity: 0.01; pointer-events: none; animation: cb-show 0s linear 1.2s forwards; }
 @keyframes cb-show { to { opacity: 1; pointer-events: auto; } }
+
+/* Sekcje ponizej pierwszego ekranu: przegladarka liczy je dopiero przy zblizeniu (mniej pracy przy wczytaniu). */
+.cv-auto {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 900px;
+}

@@ -76,10 +76,14 @@ export async function POST(request: NextRequest) {
   const referrer = typeof src.referrer === "string" && /^[\w.-]{1,100}$/.test(src.referrer) ? src.referrer : "";
   const landing = path(src.landing);
   const pages = Array.isArray(src.pages) ? src.pages.map(path).filter(Boolean).slice(-8) : [];
+  const notes = Array.isArray(src.notes)
+    ? src.notes.filter((n): n is string => typeof n === "string").map((n) => n.slice(0, 80)).slice(-6)
+    : [];
   const sourceLines = [
     `Przyszedł z: ${referrer || "wejście bezpośrednie lub brak danych"}`,
     landing ? `Strona wejścia: ${landing}` : "",
     pages.length ? `Oglądał: ${pages.join(" > ")}` : "",
+    notes.length ? `Na stronie: ${notes.join(", ")}` : "",
   ].filter(Boolean);
 
   const html = `

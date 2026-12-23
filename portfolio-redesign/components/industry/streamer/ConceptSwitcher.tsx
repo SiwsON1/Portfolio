@@ -4,6 +4,7 @@ import dynamic from "next/dynamic";
 import { useEffect, useRef, type ComponentType } from "react";
 import { StreamerConcept } from "@/components/industry/StreamerConcept";
 import { useTabs } from "@/components/industry/streamer/tabs";
+import { addLeadNote } from "@/lib/leadContext";
 
 const loadVinyl = () => import("@/components/industry/streamer/ConceptVinyl");
 const loadTravel = () => import("@/components/industry/streamer/ConceptTravel");
@@ -14,7 +15,7 @@ function Skeleton({ bg }: { bg: string }) {
 }
 
 type Concept = {
-  id: "nokturn" | "igla" | "peron" | "gambit";
+  id: "respawn" | "igla" | "sklad" | "gambit";
   name: string;
   niche: string;
   domain: string;
@@ -27,10 +28,10 @@ type Concept = {
 
 const CONCEPTS: Concept[] = [
   {
-    id: "nokturn",
-    name: "NOKTURN",
+    id: "respawn",
+    name: "Wieczny Respawn",
     niche: "Gry, FPS",
-    domain: "nokturn.tv",
+    domain: "wiecznyrespawn.tv",
     swatch: ["oklch(11% 0.02 280)", "oklch(86% 0.19 135)"],
     glow: ["oklch(45% 0.2 300 / 0.55)", "oklch(70% 0.2 135 / 0.28)"],
     notes: [
@@ -58,10 +59,10 @@ const CONCEPTS: Concept[] = [
     load: loadVinyl,
   },
   {
-    id: "peron",
-    name: "Ostatni Peron",
+    id: "sklad",
+    name: "Nocny Skład",
     niche: "IRL, podróże",
-    domain: "ostatniperon.tv",
+    domain: "nocnysklad.tv",
     swatch: ["oklch(45% 0.24 265)", "oklch(92% 0.19 105)"],
     glow: ["oklch(45% 0.24 265 / 0.6)", "oklch(92% 0.19 105 / 0.25)"],
     notes: [
@@ -100,6 +101,10 @@ export function ConceptSwitcher() {
   const rootRef = useRef<HTMLDivElement>(null);
   const c = CONCEPTS.find((x) => x.id === active)!;
 
+  useEffect(() => {
+    if (active !== IDS[0]) addLeadNote(`koncepcja ${c.name}`);
+  }, [active, c.name]);
+
   // Pozostale koncepcje pobieram w bezczynnosci, gdy sekcja jest juz w kadrze.
   useEffect(() => {
     const el = rootRef.current;
@@ -110,7 +115,7 @@ export function ConceptSwitcher() {
       const run = () => CONCEPTS.forEach((x) => x.load?.());
       if ("requestIdleCallback" in window) requestIdleCallback(run, { timeout: 3000 });
       else setTimeout(run, 1500);
-    }, { rootMargin: "200px" });
+    }, { threshold: 0.3 });
     io.observe(el);
     return () => io.disconnect();
   }, []);
@@ -172,7 +177,7 @@ export function ConceptSwitcher() {
             </div>
           </div>
           <figcaption className="mt-4 font-mono text-[11px] leading-relaxed text-ink-faint">
-            Kanał {c.name} jest wymyślony, dane są przykładowe{c.id === "nokturn" ? ", zdjęcia: Unsplash" : ""}. W Twojej stronie te same moduły podłączam do Twoich platform i do panelu, w którym sam zmieniasz treści.
+            Kanał {c.name} jest wymyślony, dane są przykładowe{c.id === "respawn" ? ", zdjęcia: Unsplash" : ""}. W Twojej stronie te same moduły podłączam do Twoich platform i do panelu, w którym sam zmieniasz treści.
           </figcaption>
         </figure>
 

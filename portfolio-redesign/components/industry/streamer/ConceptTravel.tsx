@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { DemoAction, Panels, useTabs } from "@/components/industry/streamer/tabs";
 
 /**
- * Koncepcja strony fikcyjnego kanalu OSTATNI PERON (IRL, podroze pociagiem).
+ * Koncepcja strony fikcyjnego kanalu NOCNY SKLAD (IRL, podroze nocnym pociagiem).
  * Modul: mapa trasy w SVG rysowana przy wejsciu, przystanki z czasem lokalnym
  * liczonym przez Intl w strefie danego miasta. Czysty CSS i SVG.
  */
@@ -37,13 +37,13 @@ const STOPS = [
   { city: "Wiedeń", tz: "Europe/Vienna", day: 3, ep: "Nocny pociąg i kawa o 6 rano", x: 120, y: 120 },
   { city: "Belgrad", tz: "Europe/Belgrade", day: 6, ep: "Czat wybiera, gdzie jem", x: 205, y: 150 },
   { city: "Stambuł", tz: "Europe/Istanbul", day: 10, ep: "Przeprawa przez Bosfor na żywo", x: 300, y: 128 },
-  { city: "Tbilisi", tz: "Asia/Tbilisi", day: 15, ep: "Meta: ostatni peron trasy", x: 370, y: 88 },
+  { city: "Tbilisi", tz: "Asia/Tbilisi", day: 15, ep: "Meta: koniec torów na tej trasie", x: 370, y: 88 },
 ] as const;
 
 const PATH = STOPS.map((s, i) => `${i ? "L" : "M"}${s.x} ${s.y}`).join(" ");
 
 const LOG = [
-  { day: 15, title: "Ostatni peron i 4 tysiące kilometrów", len: "2 h 41 min" },
+  { day: 15, title: "Tbilisi i 4 tysiące kilometrów torów", len: "2 h 41 min" },
   { day: 10, title: "Bosfor o świcie, czat steruje kamerą", len: "3 h 05 min" },
   { day: 6, title: "Belgrad: jedzenie, które wybraliście", len: "1 h 52 min" },
 ];
@@ -59,7 +59,7 @@ function localTime(tz: string) {
 }
 
 export function ConceptTravel() {
-  const { active, tab } = useTabs(TABS, "op");
+  const { active, tab } = useTabs(TABS, "ns");
   const [stop, setStop] = useState(3);
   const [time, setTime] = useState<string | null>(null);
   const [drawn, setDrawn] = useState(false);
@@ -208,9 +208,9 @@ export function ConceptTravel() {
       <span aria-hidden className="pointer-events-none absolute -right-20 -top-24 size-56 rounded-[42%_58%_63%_37%/41%_44%_56%_59%] motion-safe:animate-[opblob_14s_ease-in-out_infinite]" style={{ background: LIME }} />
       <div className="relative flex items-end justify-between gap-4 px-5 pt-6 md:px-8">
         <p className={`${display.className} text-[clamp(1.6rem,1rem+2.6vw,3rem)] uppercase leading-[0.9]`}>
-          Ostatni
+          Nocny
           <br />
-          <span style={{ color: LIME }}>Peron</span>
+          <span style={{ color: LIME }}>Skład</span>
         </p>
         <span className="mb-1 inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-full px-3 py-1.5 text-[11px] font-semibold" style={{ background: COBALT_DEEP }}>
           <i className="block size-1.5 rounded-full motion-safe:animate-pulse" style={{ background: LIME }} />
@@ -219,7 +219,7 @@ export function ConceptTravel() {
       </div>
       <Panels
         active={active}
-        prefix="op"
+        prefix="ns"
         className="relative px-5 py-6 md:px-8 md:py-8"
         panels={[
           { id: "trasa", node: trasa },
@@ -228,7 +228,7 @@ export function ConceptTravel() {
           { id: "wspolpraca", node: wspolpraca },
         ]}
       />
-      <div role="tablist" aria-label="Podstrony strony kanału Ostatni Peron" className="relative grid grid-cols-4 border-t" style={{ borderColor: "oklch(100% 0 0 / 0.15)", background: COBALT_DEEP }}>
+      <div role="tablist" aria-label="Podstrony strony kanału Nocny Skład" className="relative grid grid-cols-4 border-t" style={{ borderColor: "oklch(100% 0 0 / 0.15)", background: COBALT_DEEP }}>
         {TABS.map((t, i) => (
           <button
             key={t}

@@ -67,7 +67,7 @@ const PLAN = [
 const pln = (n: number) => `${n.toLocaleString("pl-PL")} zł`;
 
 export function ConceptChess() {
-  const { active, tab } = useTabs(TABS, "gb");
+  const { active, tab } = useTabs(TABS, "gb", true);
   const [sel, setSel] = useState<string | null>(null);
   const [result, setResult] = useState<"mat" | "nie" | null>(null);
   const [focus, setFocus] = useState("a1");

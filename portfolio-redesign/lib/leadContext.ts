@@ -4,6 +4,7 @@
 const MAX_PAGES = 8;
 
 let landing = "";
+const notes: string[] = [];
 const pages: string[] = [];
 
 export function recordPath(path: string) {
@@ -13,13 +14,19 @@ export function recordPath(path: string) {
   if (pages.length > MAX_PAGES) pages.shift();
 }
 
+/** Krotka notatka do maila (np. ktore koncepcje ogladal). Tylko w pamieci karty. */
+export function addLeadNote(note: string) {
+  if (!notes.includes(note)) notes.push(note);
+  if (notes.length > 6) notes.shift();
+}
+
 export function leadContext() {
   let referrer = "";
   try {
     referrer = document.referrer ? new URL(document.referrer).hostname : "";
   } catch {}
   if (referrer === location.hostname) referrer = "";
-  return { landing, pages: [...pages], referrer };
+  return { landing, pages: [...pages], referrer, notes: [...notes] };
 }
 
 type Gtag = (command: "event", name: string, params?: Record<string, unknown>) => void;

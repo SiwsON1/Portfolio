@@ -15,7 +15,7 @@ function split(body: string) {
 }
 
 const Tag = ({ children, on }: { children: ReactNode; on?: boolean }) => (
-  <span className={`mb-2 block font-mono text-[10px] uppercase tracking-[0.22em] ${on ? "text-peach" : "text-ink-faint"}`}>{children}</span>
+  <span className={`mb-2 block font-mono text-[10px] uppercase tracking-[0.22em] ${on ? "text-peach" : "text-ink-mute"}`}>{children}</span>
 );
 
 const box = "rounded-lg border border-line bg-bg p-3";
@@ -23,21 +23,21 @@ const box = "rounded-lg border border-line bg-bg p-3";
 const BEFORE: ReactNode[] = [
   <div key="0" className={`${box} grid h-full place-items-center`}>
     <div className="relative w-full rounded border border-dashed border-line px-3 py-4 text-center">
-      <p className="font-mono text-[11px] text-ink-faint">plan_v4_FINAL.png</p>
-      <p className="mt-1 text-[11px] text-ink-faint">#ogłoszenia · 3 dni temu</p>
+      <p className="font-mono text-[11px] text-ink-mute">plan_v4_FINAL.png</p>
+      <p className="mt-1 text-[11px] text-ink-mute">#ogłoszenia · 3 dni temu</p>
       <span aria-hidden className="absolute inset-x-3 top-1/2 h-px -rotate-6 bg-[oklch(60%_0.18_25)]" />
     </div>
   </div>,
   <div key="1" className={`${box} space-y-1.5`}>
     {["twitch.tv/…", "youtu.be/…", "kick.com/…", "discord.gg/…"].map((l, i) => (
-      <p key={l} className="truncate rounded bg-bg-elev px-2 py-1 font-mono text-[11px] text-ink-faint" style={{ marginLeft: `${(i % 2) * 14}px` }}>
+      <p key={l} className="truncate rounded bg-bg-elev px-2 py-1 font-mono text-[11px] text-ink-mute" style={{ marginLeft: `${(i % 2) * 14}px` }}>
         {l}
       </p>
     ))}
   </div>,
   <div key="2" className={`${box} space-y-1.5`}>
     {["Re: współpraca?", "Re: Re: statystyki kanału", "Fwd: Re: wolne terminy?"].map((m) => (
-      <p key={m} className="flex items-center gap-2 truncate border-b border-line pb-1.5 text-[11px] text-ink-faint last:border-0">
+      <p key={m} className="flex items-center gap-2 truncate border-b border-line pb-1.5 text-[11px] text-ink-mute last:border-0">
         <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-ink-faint" />
         {m}
       </p>
@@ -62,7 +62,7 @@ const AFTER: ReactNode[] = [
       <p key={d as string} className={`grid grid-cols-[1.75rem_1fr] sm:grid-cols-[2rem_3rem_1fr] rounded px-2 py-1 text-[11px] ${on ? "bg-peach/15 text-ink" : "text-ink-mute"}`}>
         <span className={on ? "font-bold text-peach" : ""}>{d}</span>
         <span className="font-mono">{h}</span>
-        <span className="hidden truncate text-right font-mono text-ink-faint sm:block">{on ? "dziś · " : ""}{p}</span>
+        <span className="hidden truncate text-right font-mono text-ink-mute sm:block">{on ? "dziś · " : ""}{p}</span>
       </p>
     ))}
   </div>,
@@ -108,7 +108,7 @@ export function StreamerPains({ pains }: { pains: { title: string; body: string 
             </div>
 
             <div aria-hidden className="mt-6 grid grid-cols-1 items-stretch gap-2 min-[480px]:grid-cols-[1fr_auto_1fr] sm:gap-3">
-              <div className="min-w-0 overflow-hidden opacity-80">{BEFORE[i]}</div>
+              <div className="min-w-0 overflow-hidden">{BEFORE[i]}</div>
               <span className="self-center justify-self-center font-mono text-sm text-peach max-[479px]:rotate-90">→</span>
               <div className="min-w-0 overflow-hidden">{AFTER[i]}</div>
             </div>

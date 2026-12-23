@@ -1,9 +1,9 @@
 "use client";
 
-import { useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 
 /** Zakladki z ARIA i klawiatura (strzalki, Home, End) dla makiet stron streamerow. */
-export function useTabs<T extends string>(ids: readonly T[], prefix: string) {
+export function useTabs<T extends string>(ids: readonly T[], prefix: string, vertical = false) {
   const [active, setActive] = useState<T>(ids[0]);
   const refs = useRef<(HTMLButtonElement | null)[]>([]);
 
@@ -21,11 +21,13 @@ export function useTabs<T extends string>(ids: readonly T[], prefix: string) {
     role: "tab" as const,
     type: "button" as const,
     "aria-selected": active === id,
-    "aria-controls": `${prefix}-panel-${id}`,
+    ...(active === id ? { "aria-controls": `${prefix}-panel-${id}` } : {}),
     tabIndex: active === id ? 0 : -1,
     onClick: () => setActive(id),
     onKeyDown: (e: React.KeyboardEvent) => {
-      const map: Record<string, number> = { ArrowRight: i + 1, ArrowDown: i + 1, ArrowLeft: i - 1, ArrowUp: i - 1, Home: 0, End: ids.length - 1 };
+      const map: Record<string, number> = vertical
+        ? { ArrowDown: i + 1, ArrowUp: i - 1, Home: 0, End: ids.length - 1 }
+        : { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: ids.length - 1 };
       if (!(e.key in map)) return;
       e.preventDefault();
       go(map[e.key]);
@@ -50,9 +52,16 @@ export function Panels<T extends string>({
   panels: { id: T; node: ReactNode }[];
   className?: string;
 }) {
+  // Nieaktywne panele renderuje dopiero po pierwszej zmianie zakladki: mniej pracy przy
+  // wczytaniu strony, a wzrost wysokosci wynika z klikniecia widza (nie liczy sie do CLS).
+  const [all, setAll] = useState(false);
+  useEffect(() => {
+    if (panels[0]?.id !== active) setAll(true);
+  }, [active, panels]);
+
   return (
     <div className={`grid ${className}`}>
-      {panels.map((p) => (
+      {panels.map((p) => (all || p.id === active) && (
         <div
           key={p.id}
           id={`${prefix}-panel-${p.id}`}
@@ -83,7 +92,7 @@ export function DemoAction({
   const [shown, setShown] = useState(false);
   return (
     <span className="relative flex flex-col items-stretch">
-      <button type="button" onClick={() => setShown((v) => !v)} aria-expanded={shown} className={className} style={style}>
+      <button type="button" onClick={() => setShown((v) => !v)} aria-pressed={shown} className={className} style={style}>
         {children}
       </button>
       <span role="status" className={`mt-1.5 text-[11px] leading-snug transition-opacity duration-300 ${shown ? "opacity-100" : "opacity-0"}`}>

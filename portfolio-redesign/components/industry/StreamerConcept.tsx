@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { DemoAction, Panels, useTabs } from "@/components/industry/streamer/tabs";
 
 /**
- * Koncepcja strony streamera na fikcyjnym kanale NOKTURN (gry, FPS). Pokazuje
+ * Koncepcja strony streamera na fikcyjnym kanale WIECZNY RESPAWN (gry, FPS). Pokazuje
  * moduly z oferty: status na zywo z komunikatem zastepczym, harmonogram w czasie
  * polskim, klipy ladowane po kliknieciu, strefa dla sponsorow. Bez danych z API.
  * Zdjecia: Unsplash (licencja Unsplash), public/branze/streamerzy.
@@ -264,8 +264,8 @@ export function StreamerConcept() {
   return (
     <div ref={rootRef} style={{ background: "oklch(11% 0.02 280)" }}>
       <div className="flex flex-wrap items-center justify-between gap-4 px-5 md:px-8 pt-6">
-        <p className="font-mono text-sm font-bold tracking-[0.3em]" style={{ color: ACCENT }}>NOKTURN</p>
-        <div role="tablist" aria-label="Podstrony strony kanału NOKTURN" className="grid w-full grid-cols-2 gap-1 py-1 sm:flex sm:w-auto">
+        <p className="font-mono text-sm font-bold tracking-[0.3em]" style={{ color: ACCENT }}>WIECZNY RESPAWN</p>
+        <div role="tablist" aria-label="Podstrony strony kanału Wieczny Respawn" className="grid w-full grid-cols-2 gap-1 py-1 sm:flex sm:w-auto">
           {TABS.map((t, i) => (
             <button
               key={t}
