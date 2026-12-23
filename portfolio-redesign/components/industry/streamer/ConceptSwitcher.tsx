@@ -97,13 +97,26 @@ const NOTE_POS = ["left-[-13.5rem] top-[14%]", "right-[-13.5rem] top-[30%]", "le
 
 /** Przelacznik czterech koncepcji stron streamerow na fikcyjnych kanalach. */
 export function ConceptSwitcher() {
-  const { active, tab } = useTabs(IDS, "kc");
+  const { active, setActive, tab } = useTabs(IDS, "kc");
   const rootRef = useRef<HTMLDivElement>(null);
   const c = CONCEPTS.find((x) => x.id === active)!;
 
   useEffect(() => {
     if (active !== IDS[0]) addLeadNote(`koncepcja ${c.name}`);
   }, [active, c.name]);
+
+  // Wachlarz miniatur w pierwszym ekranie wybiera koncepcje zdarzeniem kc:select.
+  useEffect(() => {
+    const on = (e: Event) => {
+      const id = (e as CustomEvent<string>).detail;
+      const hit = CONCEPTS.find((x) => x.id === id);
+      if (!hit) return;
+      hit.load?.();
+      setActive(hit.id);
+    };
+    window.addEventListener("kc:select", on);
+    return () => window.removeEventListener("kc:select", on);
+  }, [setActive]);
 
   // Pozostale koncepcje pobieram w bezczynnosci, gdy sekcja jest juz w kadrze.
   useEffect(() => {

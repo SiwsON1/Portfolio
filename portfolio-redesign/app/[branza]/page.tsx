@@ -7,6 +7,7 @@ import { services } from "@/lib/services";
 import { projects } from "@/lib/projects";
 import { plainText, renderInlineLinks } from "@/lib/renderInlineLinks";
 import { IndustryHeroVisual } from "@/components/industry/IndustryHeroVisual";
+import { StreamerHeroFan } from "@/components/industry/streamer/StreamerHeroFan";
 import { StreamerModuleProof, StreamerShowcase } from "@/components/industry/StreamerShowcase";
 import { StreamerPains } from "@/components/industry/streamer/StreamerPains";
 import { breadcrumbsSchema } from "@/lib/breadcrumbs";
@@ -181,8 +182,8 @@ export default async function BranzaPage({
               </div>
             )}
           </div>
-          <div className="md:col-span-3 hidden md:block">
-            <IndustryHeroVisual slug={ind.slug} />
+          <div className={`md:col-span-3 hidden ${ind.inProgress?.concept === "streamer" ? "lg:block" : "md:block"}`}>
+            {ind.inProgress?.concept === "streamer" ? <StreamerHeroFan /> : <IndustryHeroVisual slug={ind.slug} />}
           </div>
         </div>
 

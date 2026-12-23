@@ -7,15 +7,16 @@ import { DemoAction, Panels, useTabs } from "@/components/industry/streamer/tabs
 /**
  * Koncepcja strony streamera na fikcyjnym kanale WIECZNY RESPAWN (gry, FPS). Pokazuje
  * moduly z oferty: status na zywo z komunikatem zastepczym, harmonogram w czasie
- * polskim, klipy ladowane po kliknieciu, strefa dla sponsorow. Bez danych z API.
+ * polskim, klipy ladowane po kliknieciu, drop merchu z koszykiem, strefa dla sponsorow. Bez danych z API.
  * Zdjecia: Unsplash (licencja Unsplash), public/branze/streamerzy.
  */
 
-const TABS = ["start", "plan", "klipy", "sponsor"] as const;
+const TABS = ["start", "plan", "klipy", "sklep", "sponsor"] as const;
 const LABELS: Record<(typeof TABS)[number], string> = {
   start: "Start",
   plan: "Harmonogram",
   klipy: "Klipy",
+  sklep: "Sklep",
   sponsor: "Współpraca",
 };
 
@@ -36,6 +37,42 @@ const CLIPS = [
 ];
 
 const ACCENT = "oklch(86% 0.19 135)";
+
+/** Drop merchu: ceny przykladowe, limit serii. */
+const MERCH = [
+  { id: "bluza", name: "Bluza Respawn", price: 189, sizes: ["S", "M", "L", "XL"], color: "oklch(30% 0.09 300)" },
+  { id: "tee", name: "Koszulka GG", price: 89, sizes: ["S", "M", "L", "XL"], color: "oklch(22% 0.02 280)" },
+  { id: "mata", name: "Podkładka XL", price: 79, sizes: [], color: "oklch(40% 0.14 145)" },
+];
+const DROP_LIMIT = 150;
+
+/** Sylwetki produktow (SVG), bez zdjec. */
+function MerchShape({ kind, color }: { kind: string; color: string }) {
+  const print = <text x="50" y={kind === "mata" ? 52 : 50} textAnchor="middle" fontSize="7" fontWeight="700" letterSpacing="1.5" fill={ACCENT} fontFamily="ui-monospace, monospace">RESPAWN</text>;
+  if (kind === "mata")
+    return (
+      <svg viewBox="0 0 100 100" className="h-[70%] w-auto">
+        <rect x="6" y="30" width="88" height="40" rx="5" fill={color} />
+        <rect x="6" y="30" width="88" height="40" rx="5" fill="none" stroke={ACCENT} strokeOpacity="0.5" />
+        {print}
+      </svg>
+    );
+  const hood = kind === "bluza";
+  return (
+    <svg viewBox="0 0 100 100" className="h-[78%] w-auto">
+      <path
+        d={hood
+          ? "M38 14 Q50 4 62 14 L80 22 L94 50 L84 56 L76 42 L76 92 L24 92 L24 42 L16 56 L6 50 L20 22 Z"
+          : "M38 14 Q50 22 62 14 L80 22 L94 40 L82 48 L76 40 L76 92 L24 92 L24 40 L18 48 L6 40 L20 22 Z"}
+        fill={color}
+        stroke="rgba(255,255,255,0.14)"
+      />
+      {hood && <path d="M40 15 Q50 30 60 15" fill="none" stroke="rgba(0,0,0,0.35)" strokeWidth="2" />}
+      {print}
+    </svg>
+  );
+}
+const DROP_SOLD = 113;
 
 const CHAT = [
   { who: "kuba_gg", msg: "ostatnia runda, dawaj" },
@@ -84,6 +121,8 @@ export function StreamerConcept() {
   const [today, setToday] = useState<number | null>(null);
   const [playing, setPlaying] = useState<number | null>(null);
   const [seen, setSeen] = useState(false);
+  const [cart, setCart] = useState<Record<string, number>>({});
+  const [size, setSize] = useState<Record<string, string>>({ bluza: "M", tee: "M" });
   const rootRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -229,6 +268,78 @@ export function StreamerConcept() {
     </div>
   );
 
+  const inCart = Object.values(cart).reduce((a, b) => a + b, 0);
+  const total = MERCH.reduce((sum, m) => sum + (cart[m.id] ?? 0) * m.price, 0);
+  const left = DROP_LIMIT - DROP_SOLD - inCart;
+
+  const sklep = (
+    <div className="grid gap-6 lg:grid-cols-[1fr_17rem]">
+      <div>
+        <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
+          <p className="text-lg text-ink">Drop „Sezon 4”, seria limitowana</p>
+          <p className="font-mono text-[11px] text-ink-mute">
+            zostało <span style={{ color: ACCENT }}>{left}</span> z {DROP_LIMIT}
+          </p>
+        </div>
+        <div className="mb-5 h-1.5 overflow-hidden rounded-full bg-white/10" aria-hidden>
+          <div className="h-full rounded-full transition-[width] duration-500" style={{ width: `${((DROP_LIMIT - left) / DROP_LIMIT) * 100}%`, background: ACCENT }} />
+        </div>
+        <ul className="grid gap-3 sm:grid-cols-3">
+          {MERCH.map((m) => (
+            <li key={m.id} className="flex flex-col rounded-lg border border-line p-3">
+              <span aria-hidden className="relative mb-3 grid aspect-[16/9] place-items-center overflow-hidden rounded-md bg-white/[0.04] sm:aspect-[4/3]">
+                <MerchShape kind={m.id} color={m.color} />
+              </span>
+              <span className="text-[14px] text-ink">{m.name}</span>
+              <span className="font-mono text-[12px] text-ink-mute">{m.price} zł</span>
+              {m.sizes.length > 0 && (
+                <span className="mt-2 flex gap-1" role="group" aria-label={`Rozmiar: ${m.name}`}>
+                  {m.sizes.map((sz) => (
+                    <button
+                      key={sz}
+                      type="button"
+                      aria-pressed={size[m.id] === sz}
+                      onClick={() => setSize((o) => ({ ...o, [m.id]: sz }))}
+                      className={`min-h-8 min-w-8 rounded border text-[11px] transition-colors ${size[m.id] === sz ? "border-transparent bg-ink text-bg" : "border-line text-ink-mute hover:text-ink"}`}
+                    >
+                      {sz}
+                    </button>
+                  ))}
+                </span>
+              )}
+              <button
+                type="button"
+                onClick={() => setCart((c) => ({ ...c, [m.id]: (c[m.id] ?? 0) + 1 }))}
+                disabled={left <= 0}
+                className="mt-3 min-h-10 rounded text-[13px] font-medium text-bg transition hover:brightness-110 disabled:opacity-40"
+                style={{ background: ACCENT }}
+              >
+                Do koszyka{cart[m.id] ? ` (${cart[m.id]})` : ""}
+              </button>
+            </li>
+          ))}
+        </ul>
+        <p className="mt-3 text-[11px] text-ink-faint">Ceny przykładowe.</p>
+      </div>
+      <div className="flex flex-col rounded-lg border border-line p-5">
+        <p className="mb-3 text-[13px] text-ink-mute">Koszyk</p>
+        <p className="text-2xl text-ink" aria-live="polite">{total} zł</p>
+        <p className="mt-1 text-[12px] text-ink-faint">{inCart ? `${inCart} szt.` : "pusty"}</p>
+        <dl className="mt-4 space-y-1.5 text-[12px] text-ink-mute">
+          <div className="flex justify-between"><dt>Płatność</dt><dd className="text-ink">BLIK, przelew</dd></div>
+          <div className="flex justify-between"><dt>Dostawa</dt><dd className="text-ink">Paczkomat, kurier</dd></div>
+        </dl>
+        <DemoAction
+          note="U Ciebie: płatność BLIK, wysyłka do Paczkomatu, a zakup może wyświetlić alert na streamie."
+          className="mt-5 w-full min-h-11 rounded px-3 text-center font-medium text-bg transition hover:brightness-110"
+          style={{ background: ACCENT }}
+        >
+          Zamawiam
+        </DemoAction>
+      </div>
+    </div>
+  );
+
   const sponsor = (
     <div className="grid gap-6 md:grid-cols-2">
       <div>
@@ -265,7 +376,7 @@ export function StreamerConcept() {
     <div ref={rootRef} style={{ background: "oklch(11% 0.02 280)" }}>
       <div className="flex flex-wrap items-center justify-between gap-4 px-5 md:px-8 pt-6">
         <p className="font-mono text-sm font-bold tracking-[0.3em]" style={{ color: ACCENT }}>WIECZNY RESPAWN</p>
-        <div role="tablist" aria-label="Podstrony strony kanału Wieczny Respawn" className="grid w-full grid-cols-2 gap-1 py-1 sm:flex sm:w-auto">
+        <div role="tablist" aria-label="Podstrony strony kanału Wieczny Respawn" className="grid w-full grid-cols-3 gap-1 py-1 sm:flex sm:w-auto">
           {TABS.map((t, i) => (
             <button
               key={t}
@@ -287,6 +398,7 @@ export function StreamerConcept() {
           { id: "start", node: start },
           { id: "plan", node: plan },
           { id: "klipy", node: klipy },
+          { id: "sklep", node: sklep },
           { id: "sponsor", node: sponsor },
         ]}
       />
