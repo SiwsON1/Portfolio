@@ -23,11 +23,22 @@ const LABELS: Record<(typeof TABS)[number], string> = {
 
 /** Tydzien: dzien (0 = niedziela), godzina startu w czasie polskim. */
 const SCHEDULE = [
-  { day: 1, label: "Pon", time: "19:00", hour: 19, topic: "Ranked do skutku", platform: "Twitch" },
-  { day: 3, label: "Śr", time: "20:00", hour: 20, topic: "Nowa gra, pierwsze wrażenia", platform: "Twitch" },
-  { day: 4, label: "Czw", time: "18:00", hour: 18, topic: "Q&A z widzami", platform: "YouTube" },
-  { day: 5, label: "Pt", time: "21:00", hour: 21, topic: "Turniej społeczności", platform: "Twitch" },
-  { day: 0, label: "Nd", time: "16:00", hour: 16, topic: "Speedrun i luźna rozmowa", platform: "Kick" },
+  { day: 1, label: "Pon", time: "19:00", hour: 19, dur: 3, topic: "Ranked do skutku", platform: "Twitch" },
+  { day: 3, label: "Śr", time: "20:00", hour: 20, dur: 2, topic: "Nowa gra, pierwsze wrażenia", platform: "Twitch" },
+  { day: 4, label: "Czw", time: "18:00", hour: 18, dur: 2, topic: "Q&A z widzami", platform: "YouTube" },
+  { day: 5, label: "Pt", time: "21:00", hour: 21, dur: 3, topic: "Turniej społeczności", platform: "Twitch" },
+  { day: 0, label: "Nd", time: "16:00", hour: 16, dur: 3, topic: "Speedrun i luźna rozmowa", platform: "Kick" },
+];
+/** Wiersze rozpiski od poniedzialku; os godzin 14:00-24:00. */
+const WEEK_ROWS = [[1, "Pon"], [2, "Wt"], [3, "Śr"], [4, "Czw"], [5, "Pt"], [6, "Sob"], [0, "Nd"]] as const;
+const H0 = 14;
+const HSPAN = 10;
+
+const FORMATS = [
+  { id: "lok", name: "Lokowanie produktu", desc: "Produkt w kadrze i krótka wzmianka na żywo" },
+  { id: "ov", name: "Overlay i komenda", desc: "Logo na ekranie, komenda !marka na czacie" },
+  { id: "odc", name: "Odcinek sponsorowany", desc: "Cały stream wokół Twojej gry lub sprzętu" },
+  { id: "tur", name: "Nagroda w turnieju", desc: "Twoja nagroda dla zwycięzcy turnieju widzów" },
 ];
 
 const CLIPS = [
@@ -118,6 +129,7 @@ export function StreamerConcept() {
   const [playing, setPlaying] = useState<number | null>(null);
   const [cart, setCart] = useState<Record<string, number>>({});
   const [size, setSize] = useState<Record<string, string>>({ bluza: "M", tee: "M" });
+  const [formats, setFormats] = useState<Set<string>>(new Set(["ov"]));
 
   useEffect(() => {
     const tick = () => {
@@ -213,22 +225,54 @@ export function StreamerConcept() {
 
   const plan = (
     <div>
-      <p className="mb-4 text-[13px] text-ink-mute">Czas polski. Zmieniasz w panelu, bez nowych grafik.</p>
-      <ul className="divide-y divide-line border-y border-line">
-        {SCHEDULE.map((s) => (
-          <li key={s.label} className="grid grid-cols-[2.5rem_3.25rem_1fr] sm:grid-cols-[3rem_3.5rem_1fr_auto] items-baseline gap-x-3 gap-y-0.5 py-3 text-sm">
-            <span className={today === s.day ? "font-bold" : "text-ink-mute"} style={today === s.day ? { color: ACCENT } : undefined}>
-              {s.label}
-            </span>
-            <span className="font-mono text-ink">{s.time}</span>
-            <span className="text-ink">
-              {s.topic}
-              {today === s.day && <span className="ml-2 font-mono text-[10px] uppercase tracking-[0.16em]" style={{ color: ACCENT }}>dziś</span>}
-            </span>
-            <span className="col-start-3 sm:col-start-auto font-mono text-[11px] text-ink-faint">{s.platform}</span>
-          </li>
-        ))}
+      <div className="mb-3 grid grid-cols-[2.75rem_1fr] gap-x-3 sm:grid-cols-[3.5rem_1fr]">
+        <span />
+        <div className="relative h-4 text-[11px] text-ink-faint">
+          {[14, 16, 18, 20, 22].map((h) => (
+            <span key={h} className={`absolute -translate-x-1/2 tabular-nums first:translate-x-0 ${h % 4 ? "max-sm:hidden" : ""}`} style={{ left: `${((h - H0) / HSPAN) * 100}%` }}>{h}:00</span>
+          ))}
+        </div>
+      </div>
+      <ul className="space-y-2">
+        {WEEK_ROWS.map(([d, label]) => {
+          const s = SCHEDULE.find((x) => x.day === d);
+          const isToday = today === d;
+          return (
+            <li key={d} className="grid grid-cols-[2.75rem_1fr] items-center gap-x-3 sm:grid-cols-[3.5rem_1fr]">
+              <span className={`${anton.className} text-2xl uppercase leading-none sm:text-3xl`} style={{ color: isToday ? ACCENT : s ? "white" : "oklch(40% 0.02 280)" }}>
+                {label}
+              </span>
+              <div className="relative h-14 overflow-hidden rounded-md bg-white/[0.04]" style={{ backgroundImage: "repeating-linear-gradient(90deg, rgba(255,255,255,0.06) 0 1px, transparent 1px 20%)" }}>
+                {s ? (
+                  <div
+                    className="absolute inset-y-1 flex min-w-0 items-center gap-3 rounded px-3"
+                    style={{ left: `${((s.hour - H0) / HSPAN) * 100}%`, width: `${(s.dur / HSPAN) * 100}%`, background: isToday ? ACCENT : "oklch(30% 0.03 280)", color: isToday ? "black" : "white" }}
+                  >
+                    <span className={`${anton.className} shrink-0 text-xl leading-none`}>{s.time}</span>
+                    <span className="hidden min-w-0 lg:block">
+                      <span className="block truncate text-[13px] font-semibold leading-tight">{s.topic}</span>
+                      <span className="block text-[11px] opacity-70">{s.platform}{isToday ? ", dziś" : ""}</span>
+                    </span>
+                  </div>
+                ) : (
+                  <span className="absolute inset-0 grid place-items-center text-[12px] text-ink-faint">wolne</span>
+                )}
+              </div>
+              {s && <span className="col-start-2 mt-1 truncate text-[12px] text-ink-mute lg:hidden">{s.topic}, {s.platform}</span>}
+            </li>
+          );
+        })}
       </ul>
+      <div className="mt-6 flex flex-wrap items-start justify-between gap-4">
+        <p className="max-w-[44ch] text-[13px] text-ink-mute">Czas polski. Rozpiskę zmieniasz w panelu, bez robienia nowej grafiki.</p>
+        <DemoAction
+          note="U Ciebie: plik do kalendarza widza z godzinami w jego strefie."
+          className="min-h-11 rounded-full px-5 text-[13px] font-semibold text-black transition hover:brightness-110"
+          style={{ background: ACCENT }}
+        >
+          Dodaj do kalendarza
+        </DemoAction>
+      </div>
     </div>
   );
 
@@ -248,11 +292,16 @@ export function StreamerConcept() {
               alt=""
               fill
               sizes="(max-width: 640px) 90vw, 420px"
-              className={`object-cover transition-transform duration-700 group-hover:scale-105 ${playing === i ? "blur-sm brightness-50" : ""}`}
+              className="object-cover transition-transform duration-700 group-hover:scale-105"
             />
             {playing === i ? (
-              <span className="absolute inset-0 grid place-items-center p-4 text-center font-mono text-[11px] text-white">
-                Tu ładuje się odtwarzacz. Dopiero teraz, po kliknięciu.
+              <span className="absolute inset-0 grid place-items-center bg-black/20">
+                <span className="grid size-11 place-items-center rounded-full text-black" style={{ background: ACCENT }} aria-hidden>
+                  <svg viewBox="0 0 24 24" className="size-4 fill-current"><path d="M6 4h4v16H6zM14 4h4v16h-4z" /></svg>
+                </span>
+                <span aria-hidden className="absolute inset-x-0 bottom-0 h-1 bg-white/20">
+                  <span className="block h-full origin-left motion-safe:animate-[rspclip_linear_forwards]" style={{ background: ACCENT, animationDuration: `${c.len.split(":").reduce((a, n) => a * 60 + Number(n), 0)}s` }} />
+                </span>
               </span>
             ) : (
               <span className="absolute inset-0 grid place-items-center">
@@ -341,34 +390,72 @@ export function StreamerConcept() {
     </div>
   );
 
+  const picked = FORMATS.filter((f) => formats.has(f.id));
   const sponsor = (
-    <div className="grid gap-6 md:grid-cols-2">
-      <div>
-        <p className="mb-3 text-[13px] font-semibold text-ink">Formaty współpracy</p>
-        <ul className="space-y-2.5 text-sm text-ink">
-          {["Lokowanie produktu w streamie", "Własny overlay i komenda na czacie", "Sponsorowany odcinek serii", "Nagroda w turnieju społeczności"].map((f) => (
-            <li key={f} className="flex gap-3">
-              <span style={{ color: ACCENT }} aria-hidden>+</span>
-              {f}
-            </li>
-          ))}
-        </ul>
-      </div>
-      <div className="rounded-lg border border-line p-5">
-        <p className="mb-3 text-[13px] font-semibold text-ink">Zapytanie od marki</p>
-        <div className="space-y-2.5 text-[13px]">
-          {["Nazwa marki", "Termin kampanii", "Budżet"].map((f) => (
-            <div key={f} aria-hidden className="rounded border border-line px-3 py-2 text-ink-faint">{f}</div>
-          ))}
-          <DemoAction
-            note="U Ciebie: zapytanie trafia na Twój mail."
-            className="w-full min-h-11 rounded px-3 text-center font-medium text-bg hover:brightness-110 transition"
-            style={{ background: ACCENT }}
-          >
-            Wyślij zapytanie
-          </DemoAction>
+    <div>
+      <p className={`${anton.className} text-3xl uppercase leading-none text-white sm:text-4xl`}>Media kit</p>
+      <dl className="mt-4 grid grid-cols-3 gap-2 sm:gap-3">
+        {[
+          ["1 240", "średnio na żywo"],
+          ["310 tys.", "wyświetleń klipów w miesiącu"],
+          ["72%", "widzów ma 18–34 lata"],
+        ].map(([v, l]) => (
+          <div key={l} className="rounded-lg border border-line p-3 sm:p-4">
+            <dd className={`${anton.className} text-xl leading-none sm:text-4xl`} style={{ color: ACCENT }}>{v}</dd>
+            <dt className="mt-1.5 text-[11px] leading-snug text-ink-mute sm:text-[12px]">{l}</dt>
+          </div>
+        ))}
+      </dl>
+      <div className="mt-6 grid gap-5 md:grid-cols-[1.4fr_1fr]">
+        <div>
+          <p className="mb-3 text-[13px] text-ink-mute">Wybierz formaty współpracy</p>
+          <div className="grid gap-2 sm:grid-cols-2">
+            {FORMATS.map((f) => {
+              const on = formats.has(f.id);
+              return (
+                <button
+                  key={f.id}
+                  type="button"
+                  aria-pressed={on}
+                  onClick={() =>
+                    setFormats((o) => {
+                      const n = new Set(o);
+                      if (n.has(f.id)) n.delete(f.id);
+                      else n.add(f.id);
+                      return n;
+                    })
+                  }
+                  className="rounded-lg border p-3 text-left transition-colors"
+                  style={{ borderColor: on ? ACCENT : "rgba(255,255,255,0.1)", background: on ? "oklch(86% 0.19 135 / 0.1)" : "transparent" }}
+                >
+                  <span className="flex items-center justify-between gap-2 text-[14px] font-semibold text-white">
+                    {f.name}
+                    <span aria-hidden className="grid size-5 shrink-0 place-items-center rounded-full text-[12px] text-black" style={{ background: on ? ACCENT : "rgba(255,255,255,0.12)" }}>
+                      {on ? "✓" : ""}
+                    </span>
+                  </span>
+                  <span className="mt-1 block text-[12px] leading-snug text-ink-mute">{f.desc}</span>
+                </button>
+              );
+            })}
+          </div>
         </div>
-        <p className="mt-1 text-[11px] text-ink-faint">Dane o widowni publikujesz tylko te, które zatwierdzisz.</p>
+        <div className="flex flex-col rounded-lg border border-line p-5">
+          <p className="text-[13px] text-ink-mute">Zapytanie od marki</p>
+          <p className="mt-2 text-[15px] font-semibold text-white" aria-live="polite">
+            {picked.length ? picked.map((f) => f.name).join(", ") : "Nic nie wybrano"}
+          </p>
+          <div className="mt-auto pt-5">
+            <DemoAction
+              note="U Ciebie: zapytanie z wybranymi formatami trafia na Twój e-mail."
+              className="min-h-11 w-full rounded-full px-3 text-center text-[14px] font-semibold text-black transition hover:brightness-110"
+              style={{ background: ACCENT }}
+            >
+              Wyślij zapytanie
+            </DemoAction>
+          </div>
+          <p className="text-[11px] text-ink-faint">Liczby o widowni pokazujesz tylko te, które zatwierdzisz.</p>
+        </div>
       </div>
     </div>
   );
@@ -396,6 +483,7 @@ export function StreamerConcept() {
         </div>
         </div>
       </div>
+      <style>{`@keyframes rspclip{from{transform:scaleX(0)}to{transform:scaleX(1)}}`}</style>
       <Panels
         active={active}
         prefix="nk"
