@@ -11,7 +11,7 @@ import { warsawNow } from "@/components/industry/StreamerConcept";
  */
 
 const LIME = "oklch(86% 0.19 135)";
-const RED = "oklch(60% 0.22 25)";
+const RED = "oklch(54% 0.22 25)";
 
 const CHAT = [
   { n: "kubek_kawy", c: "oklch(78% 0.14 60)", t: "o której jutro?" },
@@ -126,7 +126,7 @@ export function StreamerLiveStage() {
             return (
               <div key={w.l} className={`px-1 py-2.5 text-center ${on ? "bg-white/[0.06]" : ""}`}>
                 <span className={`block text-[10px] uppercase tracking-[0.12em] ${on ? "text-white" : "text-ink-faint"}`}>{w.l}</span>
-                <span className="mt-0.5 block font-mono text-[12px] tabular-nums" style={{ color: w.h ? (on ? LIME : "oklch(82% 0.01 280)") : "oklch(45% 0.01 280)" }}>{w.h || "wolne"}</span>
+                <span className="mt-0.5 block font-mono text-[12px] tabular-nums" style={{ color: w.h ? (on ? LIME : "oklch(82% 0.01 280)") : "oklch(66% 0.01 280)" }}>{w.h || "wolne"}</span>
               </div>
             );
           })}

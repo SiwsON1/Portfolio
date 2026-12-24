@@ -179,7 +179,7 @@ export function StreamerConcept() {
               type="button"
               onClick={() => setPlaying((p) => (p === i ? null : i))}
               aria-pressed={playing === i}
-              aria-label={`Klip: ${CLIPS[i].title}`}
+              aria-label={`${CLIPS[i].len}, klip: ${CLIPS[i].title}`}
               className="group relative aspect-video overflow-hidden rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-peach"
             >
               <Image src={CLIPS[i].img} alt="" fill sizes="200px" className={`object-cover transition duration-500 group-hover:scale-105 ${playing === i ? "blur-sm brightness-50" : ""}`} />
