@@ -53,16 +53,20 @@ function PieceSvg({ p }: { p: Piece }) {
 }
 
 const COURSES = [
-  { id: "d", name: "Debiuty bez wkuwania", lessons: 12, price: 149 },
-  { id: "k", name: "Końcówki, które wygrywasz", lessons: 9, price: 129 },
-  { id: "t", name: "Taktyka w 30 dni", lessons: 30, price: 189 },
+  { id: "d", name: "Debiuty bez wkuwania", lessons: 12, price: 149, icon: "N" as const },
+  { id: "k", name: "Końcówki, które wygrywasz", lessons: 9, price: 129, icon: "K" as const },
+  { id: "t", name: "Taktyka w 30 dni", lessons: 30, price: 189, icon: "R" as const },
 ];
 
-const PLAN = [
-  { d: "Wtorek", h: "19:00", what: "Analiza partii widzów" },
-  { d: "Czwartek", h: "20:00", what: "Blitz z komentarzem" },
-  { d: "Sobota", h: "11:00", what: "Lekcja otwarta: końcówki wieżowe" },
-];
+const WEEK = ["Pon", "Wt", "Śr", "Czw", "Pt", "Sob", "Nd"];
+const PLAN: Record<number, { h: string; what: string; where: string }> = {
+  1: { h: "19:00", what: "Analiza partii widzów", where: "Twitch" },
+  3: { h: "20:00", what: "Blitz z komentarzem", where: "Twitch" },
+  5: { h: "11:00", what: "Lekcja otwarta: końcówki wieżowe", where: "YouTube" },
+};
+
+const LEVELS = ["Zaczynam", "Klubowy", "Ranking 1800+"];
+const SLOTS = ["Pon 18:00", "Śr 17:30", "Pt 19:00", "Nd 10:00"];
 
 const pln = (n: number) => `${n.toLocaleString("pl-PL")} zł`;
 
@@ -72,6 +76,8 @@ export function ConceptChess() {
   const [result, setResult] = useState<"mat" | "nie" | null>(null);
   const [focus, setFocus] = useState("a1");
   const [cart, setCart] = useState<Set<string>>(new Set());
+  const [level, setLevel] = useState(1);
+  const [slot, setSlot] = useState<string | null>(null);
   const sqRefs = useRef<Record<string, HTMLButtonElement | null>>({});
 
   const total = COURSES.filter((c) => cart.has(c.id)).reduce((s, c) => s + c.price, 0);
@@ -163,7 +169,7 @@ export function ConceptChess() {
         <div className="mt-6 grid gap-3 sm:grid-cols-2">
           <div className="rounded-lg p-4" style={{ background: "oklch(89% 0.03 95)" }}>
             <p className="text-[13px]" style={{ color: DARK_SQ }}>Rozwiązało dziś</p>
-            <p className={`${display.className} text-4xl leading-none tabular-nums`}>{result === "mat" ? "1 285" : "1 284"}</p>
+            <p className="text-4xl font-semibold leading-none tracking-tight tabular-nums">{result === "mat" ? "1 285" : "1 284"}</p>
             <div className="mt-3 h-1.5 overflow-hidden rounded-full" style={{ background: "oklch(80% 0.03 95)" }} aria-hidden>
               <div className="h-full rounded-full" style={{ width: "41%", background: DARK_SQ }} />
             </div>
@@ -171,7 +177,7 @@ export function ConceptChess() {
           </div>
           <div className="rounded-lg p-4" style={{ background: GREEN, color: PAPER }}>
             <p className="text-[13px] opacity-75">Omówienie na żywo</p>
-            <p className={`${display.className} text-3xl leading-tight`}>Wtorek 19:00</p>
+            <p className="text-3xl font-semibold leading-tight tracking-tight">Wtorek 19:00</p>
             <DemoAction note="U Ciebie: przypomnienie mailem przed streamem." className="mt-3 min-h-10 w-full rounded-full text-[13px] font-medium" style={{ background: BRASS, color: GREEN }}>
               Przypomnij mi
             </DemoAction>
@@ -190,29 +196,61 @@ export function ConceptChess() {
   );
 
   const plan = (
-    <table className="w-full border-collapse text-left text-[14px]">
-      <caption className="mb-3 text-left text-[13px]" style={{ color: DARK_SQ }}>Tydzień na kanale, czas polski</caption>
-      <tbody>
-        {PLAN.map((p) => (
-          <tr key={p.d} className="border-t" style={{ borderColor: "oklch(70% 0.03 95)" }}>
-            <th scope="row" className={`${display.className} py-3 pr-4 text-xl font-normal`}>{p.d}</th>
-            <td className="py-3 pr-4 font-mono">{p.h}</td>
-            <td className="py-3">{p.what}</td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
+    <div>
+      <p className="mb-4 text-[13px]" style={{ color: DARK_SQ }}>Tydzień na kanale, czas polski</p>
+      <ol className="grid gap-2 md:grid-cols-7">
+        {WEEK.map((d, i) => {
+          const p = PLAN[i];
+          return (
+            <li
+              key={d}
+              className={`${p ? "flex" : "hidden md:flex"} min-h-[4.5rem] flex-col rounded-lg p-3 md:min-h-[11rem]`}
+              style={p ? { background: GREEN, color: PAPER } : { border: `1px dashed oklch(70% 0.03 95)` }}
+            >
+              <span className={`${display.className} text-2xl leading-none`}>{d}</span>
+              {p ? (
+                <>
+                  <span className="mt-2 text-[15px] font-semibold tabular-nums md:mt-auto">{p.h}</span>
+                  <span className="text-[13px] leading-snug opacity-90">{p.what}</span>
+                  <span className="mt-1 text-[11px] opacity-60">{p.where}</span>
+                </>
+              ) : (
+                <span className="mt-auto text-[12px]" style={{ color: DARK_SQ }}>bez streamu</span>
+              )}
+            </li>
+          );
+        })}
+      </ol>
+      <div className="mt-6 grid items-end gap-4 rounded-lg p-5 md:grid-cols-[1fr_1.2fr]" style={{ background: "oklch(89% 0.03 95)" }}>
+        <div>
+          <p className={`${display.className} text-[1.7rem] leading-tight`}>Wyślij partię do analizy</p>
+          <p className="mt-1 text-[13px]" style={{ color: DARK_SQ }}>We wtorek omawiam partie widzów. Wklej link z Lichess albo Chess.com.</p>
+        </div>
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-start">
+          <div aria-hidden className="flex min-h-11 flex-1 items-center rounded-full border bg-[oklch(97%_0.015_95)] px-4 text-[13px]" style={{ borderColor: DARK_SQ, color: DARK_SQ }}>
+            lichess.org/…
+          </div>
+          <DemoAction note="U Ciebie: link do partii trafia na Twój e-mail." className="min-h-11 rounded-full px-5 text-[13px] font-medium" style={{ background: GREEN, color: PAPER }}>
+            Wyślij
+          </DemoAction>
+        </div>
+      </div>
+    </div>
   );
 
   const kursy = (
     <div className="grid gap-6 md:grid-cols-[1.4fr_1fr]">
-      <ul className="divide-y border-y" style={{ borderColor: "oklch(70% 0.03 95)" }}>
+      <ul className="self-start divide-y border-y" style={{ borderColor: "oklch(70% 0.03 95)" }}>
         {COURSES.map((c) => {
           const inCart = cart.has(c.id);
           return (
-            <li key={c.id} className="flex items-center gap-4 py-3" style={{ borderColor: "oklch(70% 0.03 95)" }}>
+            <li key={c.id} className="flex items-center gap-3 py-4 sm:gap-4" style={{ borderColor: "oklch(70% 0.03 95)" }}>
+              <span aria-hidden className="relative grid size-12 shrink-0 grid-cols-2 sm:size-14 grid-rows-2 overflow-hidden rounded-md">
+                {[LIGHT_SQ, DARK_SQ, DARK_SQ, LIGHT_SQ].map((c2, k) => <span key={k} style={{ background: c2 }} />)}
+                <span className="absolute inset-0 grid place-items-center"><PieceSvg p={{ t: c.icon, w: inCart }} /></span>
+              </span>
               <span className="min-w-0 flex-1">
-                <span className="block text-[15px] leading-snug">{c.name}</span>
+                <span className={`${display.className} block text-[1.2rem] leading-tight sm:text-[1.35rem]`}>{c.name}</span>
                 <span className="block text-[12px]" style={{ color: DARK_SQ }}>{c.lessons} lekcji wideo · {pln(c.price)}</span>
               </span>
               <button
@@ -226,7 +264,7 @@ export function ConceptChess() {
                     return n;
                   })
                 }
-                className="min-h-11 min-w-[6.5rem] rounded-full border px-4 text-[13px] font-medium transition-colors"
+                className="min-h-11 min-w-[5.5rem] shrink-0 rounded-full border px-3 text-[13px] sm:min-w-[6.5rem] sm:px-4 font-medium transition-colors"
                 style={{ borderColor: GREEN, background: inCart ? GREEN : "transparent", color: inCart ? PAPER : GREEN }}
               >
                 {inCart ? "W koszyku" : "Dodaj"}
@@ -237,7 +275,7 @@ export function ConceptChess() {
       </ul>
       <div className="self-start rounded-lg p-5" style={{ background: GREEN, color: PAPER }}>
         <p className="text-[13px] opacity-75">Koszyk, ceny przykładowe</p>
-        <p className={`${display.className} mt-1 text-4xl tabular-nums`} aria-live="polite">{pln(total)}</p>
+        <p className="mt-1 text-4xl font-semibold tracking-tight tabular-nums" aria-live="polite">{pln(total)}</p>
         <p className="mt-1 text-[12px] opacity-75">{cart.size ? `${cart.size} z 3 kursów` : "Wybierz kurs z listy"}</p>
         <div className="mt-4">
           <DemoAction
@@ -248,22 +286,66 @@ export function ConceptChess() {
             Przejdź do płatności
           </DemoAction>
         </div>
+        <ul className="mt-4 space-y-1.5 border-t pt-4 text-[13px]" style={{ borderColor: "oklch(40% 0.03 160)" }}>
+          {["Dostęp bez limitu czasu", "Plik PGN do każdej lekcji", "Pytania na czacie kursu"].map((f) => (
+            <li key={f} className="flex gap-2"><span aria-hidden style={{ color: BRASS }}>✓</span>{f}</li>
+          ))}
+        </ul>
       </div>
     </div>
   );
 
   const kontakt = (
-    <div className="grid gap-6 md:grid-cols-2">
-      <p className={`${display.className} text-[clamp(1.6rem,1.1rem+1.6vw,2.3rem)] leading-tight`}>
-        Lekcja 1 na 1 na Twoich partiach, bez gotowych schematów.
-      </p>
-      <div className="space-y-2.5 text-[13px]">
-        {["Ranking albo poziom", "Co chcesz poprawić", "Preferowany dzień"].map((f) => (
-          <div key={f} aria-hidden className="border-b py-2" style={{ borderColor: GREEN, color: DARK_SQ }}>{f}</div>
-        ))}
-        <div className="pt-2">
-          <DemoAction note="U Ciebie: rezerwacja wolnego terminu z kalendarza." className="min-h-11 w-full rounded-full text-[14px] font-medium" style={{ background: GREEN, color: PAPER }}>
-            Zarezerwuj lekcję
+    <div className="grid gap-8 md:grid-cols-[1fr_1.1fr]">
+      <div>
+        <p className={`${display.className} text-[clamp(1.8rem,1.2rem+1.8vw,2.6rem)] leading-[1.05]`}>
+          Lekcja indywidualna na Twoich partiach
+        </p>
+        <ul className="mt-5 space-y-2.5 text-[14px]">
+          {["Przed lekcją przeglądam trzy Twoje partie", "Plan treningu na najbliższy miesiąc", "Nagranie lekcji do powtórki"].map((f) => (
+            <li key={f} className="flex gap-3 border-b pb-2.5" style={{ borderColor: "oklch(80% 0.03 95)" }}>
+              <span aria-hidden className="mt-1.5 size-2 shrink-0 rotate-45" style={{ background: DARK_SQ }} />
+              {f}
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div className="rounded-lg p-5" style={{ background: GREEN, color: PAPER }}>
+        <p className="text-[13px] opacity-75">Twój poziom</p>
+        <div role="radiogroup" aria-label="Twój poziom" className="mt-2 grid grid-cols-3 gap-1 rounded-full p-1" style={{ background: "oklch(28% 0.035 160)" }}>
+          {LEVELS.map((l, i) => (
+            <button
+              key={l}
+              type="button"
+              role="radio"
+              aria-checked={level === i}
+              onClick={() => setLevel(i)}
+              className="min-h-10 rounded-full px-2 text-[12px] font-medium leading-tight transition-colors sm:text-[13px]"
+              style={{ background: level === i ? PAPER : "transparent", color: level === i ? GREEN : PAPER }}
+            >
+              {l}
+            </button>
+          ))}
+        </div>
+        <p className="mt-5 text-[13px] opacity-75">Wolne terminy w tym tygodniu</p>
+        <div className="mt-2 grid grid-cols-2 gap-2">
+          {SLOTS.map((t) => (
+            <button
+              key={t}
+              type="button"
+              aria-pressed={slot === t}
+              onClick={() => setSlot(t)}
+              className="min-h-11 rounded-lg border text-[14px] font-medium tabular-nums transition-colors"
+              style={{ borderColor: slot === t ? BRASS : "oklch(45% 0.03 160)", background: slot === t ? BRASS : "transparent", color: slot === t ? GREEN : PAPER }}
+            >
+              {t}
+            </button>
+          ))}
+        </div>
+        <p className="mt-4 text-[13px] opacity-75">60 minut, 120 zł, cena przykładowa</p>
+        <div className="mt-3">
+          <DemoAction note="U Ciebie: rezerwacja trafia do Twojego kalendarza." className="min-h-11 w-full rounded-full text-[14px] font-medium" style={{ background: BRASS, color: GREEN }}>
+            {slot ? `Zarezerwuj: ${slot}` : "Wybierz termin"}
           </DemoAction>
         </div>
       </div>
@@ -283,12 +365,12 @@ export function ConceptChess() {
           <p className={`${display.className} text-[clamp(2.4rem,1.4rem+4vw,4.8rem)] leading-[0.9]`}>Gambit po godzinach</p>
           <p className="pb-2 text-[13px] opacity-80">Na żywo: wtorek, czwartek, sobota</p>
         </div>
-        <div role="tablist" aria-label="Podstrony strony kanału Gambit po godzinach" className="relative mt-6 flex gap-1 overflow-x-auto">
+        <div role="tablist" aria-label="Podstrony strony kanału Gambit po godzinach" className="relative mt-6 grid grid-cols-4 gap-1 sm:flex">
           {TABS.map((t, i) => (
             <button
               key={t}
               {...tab(t, i)}
-              className="min-h-11 shrink-0 rounded-t-lg px-4 text-[14px] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2"
+              className="min-h-11 rounded-t-lg px-1.5 text-[13px] leading-tight transition-colors sm:px-4 sm:text-[14px] focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2"
               style={{ background: active === t ? PAPER : "transparent", color: active === t ? GREEN : PAPER, outlineColor: BRASS }}
             >
               {LABELS[t]}
