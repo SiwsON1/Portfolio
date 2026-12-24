@@ -43,15 +43,62 @@ const STOPS = [
 const PATH = STOPS.map((s, i) => `${i ? "L" : "M"}${s.x} ${s.y}`).join(" ");
 
 const LOG = [
-  { day: 15, title: "Tbilisi i 4 tysiące kilometrów torów", len: "2 h 41 min" },
-  { day: 10, title: "Bosfor o świcie, czat steruje kamerą", len: "3 h 05 min" },
-  { day: 6, title: "Belgrad: jedzenie, które wybraliście", len: "1 h 52 min" },
-];
+  { day: 15, city: "Tbilisi", title: "Tbilisi i 4 tysiące kilometrów torów", len: "2 h 41 min", view: "gory" },
+  { day: 10, city: "Stambuł", title: "Bosfor o świcie, czat steruje kamerą", len: "3 h 05 min", view: "kopuly" },
+  { day: 6, city: "Belgrad", title: "Belgrad: jedzenie, które wybraliście", len: "1 h 52 min", view: "most" },
+] as const;
+
+/** Widoki na pocztowkach: proste sylwetki miast w SVG. */
+function Postcard({ view }: { view: (typeof LOG)[number]["view"] }) {
+  const sky = { gory: "oklch(78% 0.1 60)", kopuly: "oklch(80% 0.12 35)", most: "oklch(75% 0.09 230)" }[view];
+  return (
+    <svg viewBox="0 0 160 100" className="size-full" preserveAspectRatio="xMidYMid slice" aria-hidden>
+      <rect width="160" height="100" fill={sky} />
+      <circle cx="122" cy="34" r="13" fill={LIME} />
+      {view === "gory" && (
+        <>
+          <path d="M0 80 L34 38 L58 66 L86 30 L120 72 L140 52 L160 70 V100 H0Z" fill={COBALT_DEEP} />
+          <path d="M78 40 L86 30 L94 40 L88 38 L86 42 L83 38Z" fill={WHITE} />
+          <rect x="44" y="64" width="16" height="12" fill={COBALT} />
+        </>
+      )}
+      {view === "kopuly" && (
+        <>
+          <path d="M40 78 Q40 50 70 50 Q100 50 100 78Z" fill={COBALT_DEEP} />
+          <rect x="30" y="34" width="5" height="44" fill={COBALT_DEEP} />
+          <rect x="105" y="30" width="5" height="48" fill={COBALT_DEEP} />
+          <path d="M30 34 L32.5 24 L35 34Z M105 30 L107.5 20 L110 30Z" fill={COBALT_DEEP} />
+          <rect y="78" width="160" height="22" fill={COBALT} />
+          <path d="M0 86 Q20 82 40 86 T80 86 T120 86 T160 86" stroke={WHITE} strokeOpacity="0.5" fill="none" />
+        </>
+      )}
+      {view === "most" && (
+        <>
+          <rect x="10" y="44" width="18" height="34" fill={COBALT_DEEP} />
+          <rect x="30" y="54" width="14" height="24" fill={COBALT_DEEP} />
+          <rect x="124" y="50" width="22" height="28" fill={COBALT_DEEP} />
+          <path d="M20 70 Q80 30 140 70" stroke={COBALT_DEEP} strokeWidth="4" fill="none" />
+          <rect x="16" y="68" width="128" height="4" fill={COBALT_DEEP} />
+          <rect y="78" width="160" height="22" fill={COBALT} />
+        </>
+      )}
+    </svg>
+  );
+}
 
 const GEAR = [
-  { item: "Plecak 30 l na cały miesiąc", why: "mieści laptop i gimbal" },
-  { item: "Router z dwiema kartami SIM", why: "stream bez jednego operatora" },
-  { item: "Powerbank 100 W", why: "kamera działa całą przeprawę" },
+  { item: "Plecak 30 l", why: "cały miesiąc w jednym bagażu", kg: 1.4, icon: "M7 8a5 5 0 0 1 10 0v12H7zM10 4h4M7 13h10" },
+  { item: "Router na dwie karty SIM", why: "stream bez jednego operatora", kg: 0.4, icon: "M4 14h16v5H4zM8 14V9M16 14V9M7 17h.01M10 17h.01" },
+  { item: "Powerbank 100 W", why: "kamera działa całą przeprawę", kg: 0.6, icon: "M5 8h12v9H5zM17 11h2v3h-2M9 10l-2 3h4l-2 3" },
+  { item: "Gimbal do telefonu", why: "spacer z kamerą bez trzęsienia", kg: 0.5, icon: "M12 3v6M9 9h6v4H9zM12 13v8M8 21h8" },
+];
+const GEAR_COLORS = [LIME, WHITE, "oklch(75% 0.12 200)", "oklch(80% 0.13 40)"];
+
+const NEXT = [
+  { city: "Erywań", day: 18, free: false },
+  { city: "Baku", day: 22, free: true },
+  { city: "Taszkent", day: 27, free: true },
+  { city: "Ałmaty", day: 31, free: true },
 ];
 
 function localTime(tz: string) {
@@ -61,6 +108,8 @@ function localTime(tz: string) {
 export function ConceptTravel() {
   const { active, tab } = useTabs(TABS, "ns");
   const [stop, setStop] = useState(3);
+  const [ep, setEp] = useState<number | null>(null);
+  const [slot, setSlot] = useState(1);
   const [time, setTime] = useState<string | null>(null);
   const [drawn, setDrawn] = useState(false);
   const [train, setTrain] = useState<{ x: number; y: number }>({ x: STOPS[3].x, y: STOPS[3].y });
@@ -203,28 +252,75 @@ export function ConceptTravel() {
   );
 
   const dziennik = (
-    <ul className="space-y-3">
-      {LOG.map((l) => (
-        <li key={l.day} className="flex items-center gap-4 rounded-[1.5rem] p-4" style={{ background: "oklch(100% 0 0 / 0.08)" }}>
-          <span className={`${display.className} grid size-14 shrink-0 place-items-center rounded-full text-lg`} style={{ background: LIME, color: COBALT_DEEP }}>
-            {l.day}
-          </span>
-          <span className="min-w-0">
-            <span className="block text-[15px] font-semibold leading-snug">{l.title}</span>
-            <span className="block text-[12px] opacity-75">Nagranie z transmisji · {l.len}</span>
-          </span>
-        </li>
-      ))}
-    </ul>
+    <div>
+      <p className="mb-4 text-[13px] opacity-85">Nagrania z transmisji, od najnowszego. Cała trasa: 15 dni.</p>
+      <ul className="grid gap-4 sm:grid-cols-3">
+        {LOG.map((l, i) => (
+          <li key={l.day}>
+            <button
+              type="button"
+              onClick={() => setEp((e) => (e === i ? null : i))}
+              aria-pressed={ep === i}
+              className="group block w-full rounded-[1.25rem] p-2 text-left transition-transform hover:-rotate-1"
+              style={{ background: WHITE, color: COBALT_DEEP }}
+            >
+              <span className="relative block aspect-[16/10] overflow-hidden rounded-[0.9rem]">
+                <Postcard view={l.view} />
+                <span className={`${display.className} absolute left-2 top-2 grid size-12 -rotate-12 place-items-center rounded-full border-2 border-dashed text-[13px]`} style={{ borderColor: COBALT_DEEP, background: LIME }}>
+                  {l.day}
+                </span>
+                <span className="absolute inset-0 grid place-items-center">
+                  <span className="grid size-11 place-items-center rounded-full" style={{ background: COBALT_DEEP, color: WHITE }} aria-hidden>
+                    {ep === i ? (
+                      <svg viewBox="0 0 24 24" className="size-4 fill-current"><path d="M6 4h4v16H6zM14 4h4v16h-4z" /></svg>
+                    ) : (
+                      <svg viewBox="0 0 24 24" className="size-4 translate-x-px fill-current"><path d="M7 4.5v15l12-7.5z" /></svg>
+                    )}
+                  </span>
+                </span>
+                {ep === i && (
+                  <span aria-hidden className="absolute inset-x-0 bottom-0 h-1.5" style={{ background: "oklch(36% 0.22 265 / 0.4)" }}>
+                    <span className="block h-full w-full origin-left motion-safe:animate-[nsplay_60s_linear_forwards]" style={{ background: LIME }} />
+                  </span>
+                )}
+              </span>
+              <span className="block px-2 pb-2 pt-3">
+                <span className="block text-[12px] font-semibold opacity-70">Dzień {l.day}, {l.city}</span>
+                <span className="block text-[15px] font-bold leading-snug">{l.title}</span>
+                <span className="mt-1 block text-[12px] opacity-70">{l.len}</span>
+              </span>
+            </button>
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 
+  const kgAll = GEAR.reduce((a, g) => a + g.kg, 0);
   const plecak = (
     <div>
-      <p className="mb-4 text-[13px] opacity-85">Sprzęt, z którym streamuję w drodze. Linki partnerskie oznaczam jako reklamę.</p>
-      <ul className="grid gap-3 sm:grid-cols-3">
-        {GEAR.map((g) => (
-          <li key={g.item} className="flex flex-col justify-between gap-4 rounded-[1.5rem] p-4" style={{ background: WHITE, color: COBALT_DEEP }}>
-            <span>
+      <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
+        <p className="max-w-[46ch] text-[13px] opacity-85">Sprzęt, z którym streamuję w drodze. Linki partnerskie oznaczam jako reklamę.</p>
+        <p className="text-right">
+          <span className="block text-[12px] opacity-75">Sprzęt razem</span>
+          <span className={`${display.className} text-2xl leading-none`}>{kgAll.toLocaleString("pl-PL", { maximumFractionDigits: 1 })} kg</span>
+        </p>
+      </div>
+      <div className="mb-5 flex h-3 overflow-hidden rounded-full" aria-hidden>
+        {GEAR.map((g, i) => <span key={g.item} style={{ width: `${(g.kg / kgAll) * 100}%`, background: GEAR_COLORS[i] }} />)}
+      </div>
+      <ul className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        {GEAR.map((g, i) => (
+          <li key={g.item} className="flex flex-col gap-3 rounded-[1.5rem] p-4" style={{ background: WHITE, color: COBALT_DEEP }}>
+            <span className="flex items-start justify-between">
+              <span className="grid size-12 place-items-center rounded-2xl" style={{ background: GEAR_COLORS[i] === WHITE ? "oklch(92% 0.03 265)" : GEAR_COLORS[i] }}>
+                <svg viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                  <path d={g.icon} />
+                </svg>
+              </span>
+              <span className="text-[13px] font-bold tabular-nums">{g.kg.toLocaleString("pl-PL")} kg</span>
+            </span>
+            <span className="flex-1">
               <span className="block text-[14px] font-bold leading-snug">{g.item}</span>
               <span className="block text-[12px] opacity-75">{g.why}</span>
             </span>
@@ -242,12 +338,10 @@ export function ConceptTravel() {
   );
 
   const wspolpraca = (
-    <div className="grid gap-5 md:grid-cols-2">
-      <p className={`${display.className} text-[clamp(1.4rem,1rem+1.4vw,2rem)] uppercase leading-[0.95]`}>
-        Twoje miasto <span style={{ color: LIME }}>na trasie</span>
-      </p>
+    <div className="grid gap-6 md:grid-cols-[1fr_1.1fr]">
       <div>
-        <ul className="space-y-2 text-[14px]">
+        <p className={`${display.className} text-[clamp(1.5rem,1rem+1.6vw,2.2rem)] uppercase leading-[0.95]`}>Twoje miasto na trasie</p>
+        <ul className="mt-5 space-y-2.5 text-[14px]">
           {["Odcinek z regionem lub hotelem", "Przejazd przewoźnika na żywo", "Sprzęt testowany w drodze"].map((f) => (
             <li key={f} className="flex gap-2">
               <span aria-hidden style={{ color: LIME }}>→</span>
@@ -255,13 +349,34 @@ export function ConceptTravel() {
             </li>
           ))}
         </ul>
+      </div>
+      <div className="rounded-[1.5rem] p-4 sm:p-5" style={{ background: "oklch(14% 0.03 265)" }}>
+        <p className="text-[13px] opacity-75">Następny etap, wolne odcinki dla partnerów</p>
+        <ul className="mt-3 space-y-2">
+          {NEXT.map((n, i) => (
+            <li key={n.city}>
+              <button
+                type="button"
+                disabled={!n.free}
+                aria-pressed={slot === i}
+                onClick={() => setSlot(i)}
+                className="flex min-h-12 w-full items-center gap-3 rounded-xl px-3 text-left text-[14px] transition-colors disabled:cursor-not-allowed"
+                style={{ background: slot === i ? LIME : "oklch(100% 0 0 / 0.06)", color: slot === i ? COBALT_DEEP : n.free ? WHITE : "oklch(98% 0.01 265 / 0.45)" }}
+              >
+                <span className="w-14 text-[12px] font-semibold tabular-nums opacity-80">dzień {n.day}</span>
+                <span className="flex-1 font-bold">{n.city}</span>
+                <span className="text-[12px]">{n.free ? (slot === i ? "wybrany" : "wolny") : "zajęty"}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
         <div className="mt-4">
           <DemoAction
-            note="U Ciebie: formularz z wyborem formatu."
-            className="min-h-11 rounded-full px-5 text-[13px] font-bold"
+            note="U Ciebie: propozycja z wybranym miastem trafia na Twój e-mail."
+            className="min-h-11 w-full rounded-full px-5 text-[13px] font-bold"
             style={{ background: LIME, color: COBALT_DEEP }}
           >
-            Zaproponuj odcinek
+            Zaproponuj odcinek: {NEXT[slot].city}
           </DemoAction>
         </div>
       </div>
@@ -299,6 +414,7 @@ export function ConceptTravel() {
           { id: "wspolpraca", node: wspolpraca },
         ]}
       />
+      <style>{`@keyframes nsplay{from{transform:scaleX(0)}to{transform:scaleX(1)}}`}</style>
       <div role="tablist" aria-label="Podstrony strony kanału Nocny Skład" className="relative grid grid-cols-4 border-t" style={{ borderColor: "oklch(100% 0 0 / 0.15)", background: COBALT_DEEP }}>
         {TABS.map((t, i) => (
           <button
