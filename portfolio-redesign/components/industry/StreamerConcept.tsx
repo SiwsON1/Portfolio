@@ -88,6 +88,13 @@ function MerchShape({ kind, color }: { kind: string; color: string }) {
   );
 }
 const DROP_SOLD = 113;
+/** Nicki z czatu w hero, kupujacy z dropu (dane przykladowe). */
+const BUYERS = [
+  { n: "bartek_gg", c: "oklch(78% 0.12 200)" },
+  { n: "pixelwilk", c: "oklch(75% 0.13 250)" },
+  { n: "kubek_kawy", c: "oklch(78% 0.14 60)" },
+  { n: "zielony_lis", c: "oklch(80% 0.15 150)" },
+];
 
 export function warsawNow() {
   const parts = new Intl.DateTimeFormat("en-GB", {
@@ -130,11 +137,15 @@ export function StreamerConcept() {
   const [cart, setCart] = useState<Record<string, number>>({});
   const [size, setSize] = useState<Record<string, string>>({ bluza: "M", tee: "M" });
   const [formats, setFormats] = useState<Set<string>>(new Set(["ov"]));
+  const [dropLeft, setDropLeft] = useState<number | null>(null);
 
   useEffect(() => {
     const tick = () => {
       setNext(nextStream());
-      setToday(warsawNow().day);
+      const now = warsawNow();
+      setToday(now.day);
+      // drop konczy sie w niedziele o 23:59 czasu polskiego
+      setDropLeft(((7 - now.day) % 7) * 1440 + 1439 - now.minutes);
     };
     tick();
     const id = setInterval(tick, 30000);
@@ -369,6 +380,26 @@ export function StreamerConcept() {
             </li>
           ))}
         </ul>
+        <div className="mt-5 grid gap-3 sm:grid-cols-[auto_1fr]">
+          <div className="rounded-lg border border-line px-4 py-3">
+            <p className="text-[12px] text-ink-mute">Drop kończy się za</p>
+            <p className={`${anton.className} mt-1 text-3xl uppercase leading-none tabular-nums text-white`} aria-live="off">
+              {dropLeft === null ? "…" : `${dropLeft >= 1440 ? `${Math.floor(dropLeft / 1440)} d ` : ""}${Math.floor((dropLeft % 1440) / 60)} h ${dropLeft % 60} min`}
+            </p>
+          </div>
+          <div className="flex flex-col justify-center rounded-lg border border-line px-4 py-3">
+            <p className="text-[12px] text-ink-mute">Kupili już w tym dropie</p>
+            <ul className="mt-2 flex flex-wrap gap-1.5">
+              {BUYERS.map((b) => (
+                <li key={b.n} className="flex items-center gap-1.5 rounded-full bg-white/[0.05] py-1 pl-1 pr-2.5 text-[12px] text-ink">
+                  <span aria-hidden className="grid size-5 place-items-center rounded-full text-[10px] font-bold uppercase text-bg" style={{ background: b.c }}>{b.n[0]}</span>
+                  {b.n}
+                </li>
+              ))}
+              <li className="py-1 text-[12px] text-ink-mute">i {DROP_SOLD - BUYERS.length} innych</li>
+            </ul>
+          </div>
+        </div>
         <p className="mt-3 text-[11px] text-ink-faint">Ceny przykładowe.</p>
       </div>
       <div className="flex flex-col rounded-lg border border-line p-5">
@@ -376,11 +407,11 @@ export function StreamerConcept() {
         <p className="text-2xl text-ink" aria-live="polite">{total} zł</p>
         <p className="mt-1 text-[12px] text-ink-faint">{inCart ? `${inCart} szt.` : "pusty"}</p>
         <dl className="mt-4 space-y-1.5 text-[12px] text-ink-mute">
-          <div className="flex justify-between"><dt>Płatność</dt><dd className="text-ink">BLIK, przelew</dd></div>
-          <div className="flex justify-between"><dt>Dostawa</dt><dd className="text-ink">Paczkomat, kurier</dd></div>
+          <div className="flex justify-between"><dt>Realizacja</dt><dd className="text-ink">druk na żądanie</dd></div>
+          <div className="flex justify-between"><dt>Wysyłka</dt><dd className="text-ink">z drukarni do widza</dd></div>
         </dl>
         <DemoAction
-          note="U Ciebie: płatność BLIK, wysyłka do Paczkomatu, a zakup może wyświetlić alert na streamie."
+          note="U Ciebie: sklep na usłudze druku na żądanie, bez własnego magazynu. Płatności i dostawę sprawdzam przed wdrożeniem."
           className="mt-5 w-full min-h-11 rounded px-3 text-center font-medium text-bg transition hover:brightness-110"
           style={{ background: ACCENT }}
         >
