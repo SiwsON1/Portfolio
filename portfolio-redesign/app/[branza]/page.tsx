@@ -10,6 +10,7 @@ import { IndustryHeroVisual } from "@/components/industry/IndustryHeroVisual";
 import { StreamerLiveStage } from "@/components/industry/streamer/StreamerLiveStage";
 import { StreamerModuleProof, StreamerShowcase } from "@/components/industry/StreamerShowcase";
 import { StreamerPains } from "@/components/industry/streamer/StreamerPains";
+import { StreamerScope } from "@/components/industry/streamer/StreamerScope";
 import { breadcrumbsSchema } from "@/lib/breadcrumbs";
 import { areaServed, jsonLd, personRef, SITE_URL } from "@/lib/schema";
 import { SEO_BLOCKS } from "@/lib/seoBlocks";
@@ -308,6 +309,9 @@ export default async function BranzaPage({
             </h2>
           </div>
         </div>
+        {isStreamer ? (
+          <StreamerScope items={ind.mustHave} />
+        ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-y-12 md:gap-y-14 gap-x-10 lg:gap-x-12">
           {ind.mustHave.map((m, i) => (
             <div key={m.title} className="relative">
@@ -329,6 +333,7 @@ export default async function BranzaPage({
             </div>
           ))}
         </div>
+        )}
       </section>
 
       {/* 04 REALIZACJE */}
