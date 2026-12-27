@@ -20,12 +20,12 @@ const CHAT = [
   { n: "rakieta22", c: "oklch(78% 0.15 330)", t: "ten klip z wczoraj XD" },
   { n: "mod_ania", c: LIME, t: "klipy w zakładce, ładują się po kliknięciu" },
   { n: "zielony_lis", c: "oklch(80% 0.15 150)", t: "jest discord?" },
-  { n: "bartek_gg", c: "oklch(78% 0.12 200)", t: "wzięte L, BLIK w 10 sekund" },
+  { n: "bartek_gg", c: "oklch(78% 0.12 200)", t: "wzięte L z dropu" },
   { n: "kubek_kawy", c: "oklch(78% 0.14 60)", t: "GG" },
 ];
 
 const ALERTS = [
-  { k: "Sklep", t: "bartek_gg kupił Bluzę Respawn", s: "189 zł · Paczkomat" },
+  { k: "Sklep", t: "bartek_gg kupił Bluzę Respawn", s: "189 zł · druk na żądanie" },
   { k: "Sub", t: "pixelwilk subskrybuje od 6 miesięcy", s: "dziękuję!" },
   { k: "Współpraca", t: "Nowe zapytanie od marki", s: "trafiło na Twój mail" },
 ];

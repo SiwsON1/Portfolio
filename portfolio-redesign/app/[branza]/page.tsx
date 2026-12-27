@@ -11,6 +11,7 @@ import { StreamerLiveStage } from "@/components/industry/streamer/StreamerLiveSt
 import { StreamerModuleProof, StreamerShowcase } from "@/components/industry/StreamerShowcase";
 import { StreamerPains } from "@/components/industry/streamer/StreamerPains";
 import { StreamerScope } from "@/components/industry/streamer/StreamerScope";
+import { StreamerMerch } from "@/components/industry/streamer/StreamerMerch";
 import { breadcrumbsSchema } from "@/lib/breadcrumbs";
 import { areaServed, jsonLd, personRef, SITE_URL } from "@/lib/schema";
 import { SEO_BLOCKS } from "@/lib/seoBlocks";
@@ -310,7 +311,10 @@ export default async function BranzaPage({
           </div>
         </div>
         {isStreamer ? (
-          <StreamerScope items={ind.mustHave} />
+          <>
+            <StreamerScope items={ind.mustHave} />
+            <StreamerMerch />
+          </>
         ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-y-12 md:gap-y-14 gap-x-10 lg:gap-x-12">
           {ind.mustHave.map((m, i) => (
